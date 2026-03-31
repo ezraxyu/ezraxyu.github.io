@@ -14,5 +14,5 @@ Ezra is a PhD student at the University of British Columbia specializing in canc
 
 His current work focuses on quantifying how components of the environmental exposome, including air pollution, radon, and asbestos, influence lung cancer risk among non-smokers. By integrating environmental and health datasets, he examines spatial and temporal patterns of exposure while addressing methodological challenges in causal inference and exposure assessment.
 
-In parallel, he has led several first-author studies on child development and contributes to interdisciplinary research on the built environment and cancer prevention. His broader goal is to strengthen methodological rigour in environmental epidemiology and generate evidence that informs public health policy.
+In parallel, he has led several studies on child development and contributes to interdisciplinary research on the built environment and cancer prevention. His broader goal is to strengthen methodological rigour in environmental epidemiology and generate evidence that informs public health policy.
 
