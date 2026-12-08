@@ -28,7 +28,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: normal; }
 h1 { font-size: clamp(2.8rem, 6.5vw, 4.6rem); letter-spacing: -.055em; line-height: 1.07; }
 h2 { font-size: 1.65rem; letter-spacing: -.035em; line-height: 1.24; }
 p + p { margin-top: .85rem; }
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 235px); gap: clamp(32px, 7vw, 90px); align-items: start; }
+.hero { display: grid; grid-template-columns: minmax(0, 62ch) 156px; gap: clamp(28px, 5vw, 64px); align-items: start; }
 .hero h1 { font-size: clamp(3.3rem, 7vw, 5rem); }
 .role { margin-top: 1rem; font: 1.45rem/1.35 var(--serif); }
 .affiliation { margin-top: .42rem; font-size: .97rem; color: var(--muted); }
@@ -38,9 +38,8 @@ p + p { margin-top: .85rem; }
 .contacts a { padding-block: .3rem; }
 .band { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.65rem; }
 .band h2 { margin-bottom: 1rem; }
-.themes { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 2rem; }
-.themes a { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-block: .55rem; font: 1.35rem/1.4 var(--serif); }
-.arrow { font: 1.1rem var(--sans); text-decoration: none; }
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1.5rem; }
+.themes a { display: flex; align-items: center; min-height: 44px; padding-block: .45rem; font: 1.25rem/1.4 var(--serif); }
 .lede { max-width: 44ch; font: clamp(1.23rem, 2.6vw, 1.57rem)/1.48 var(--serif); margin-top: 1.25rem; }
 .block { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 2.6fr); gap: 2.5rem; padding-top: 1.8rem; margin-top: 2rem; border-top: 1px solid var(--line); scroll-margin-top: 1.5rem; }
 .block h2 { max-width: 17ch; }
