@@ -5,9 +5,9 @@ Four static pages, one stylesheet and a local portrait. GitHub Pages serves the 
 | Update | File |
 | --- | --- |
 | Biography, affiliation, email and profile links | `index.html` |
-| Research questions and doctoral description | `research/index.html` |
+| Research interests and applications | `research/index.html` |
 | Published work | `publications/index.html` |
-| Education, experience and awards | `cv/index.html` |
+| Academic Profile, current training and awards | `cv/index.html` |
 | Typography, spacing, colours and responsive layouts | `assets/site.css` |
 | Portrait | `images/profile.jpg` |
 

@@ -44,6 +44,12 @@ p + p { margin-top: .85rem; }
 .block { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 2.6fr); gap: 2.5rem; padding-top: 1.8rem; margin-top: 2rem; border-top: 1px solid var(--line); scroll-margin-top: 1.5rem; }
 .block h2 { max-width: 17ch; }
 .block p { max-width: 66ch; }
+.topic + .topic { margin-top: 1.35rem; }
+.topic h3 { font-size: 1.25rem; line-height: 1.35; margin-bottom: .25rem; scroll-margin-top: 1.5rem; }
+.digest { margin-top: 1.8rem; padding-top: 1.2rem; }
+.digest h2 { margin-bottom: .4rem; }
+.digest p { max-width: 65ch; }
+.digest small { color: var(--muted); }
 .year { font-variant-numeric: tabular-nums; }
 .entries, .citations { list-style: none; padding: 0; }
 .entries li + li, .citations li + li { margin-top: 1.4rem; }
@@ -69,7 +75,7 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 @media (max-width: 480px) {
   .wrap { width: calc(100% - 36px); }
   .mast { flex-wrap: wrap; gap: .25rem .8rem; padding-block: .85rem .35rem; }
-  nav { width: 100%; justify-content: space-between; }
+  nav { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 0 .5rem; }
   .hero { grid-template-columns: 1fr 92px; gap: 1rem .8rem; }
   .role { font-size: 1.1rem; margin-top: .65rem; }
   .affiliation { font-size: .875rem; }
