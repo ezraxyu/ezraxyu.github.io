@@ -1,0 +1,660 @@
+/* Zero-dependency static Research Digest renderer for GitHub Pages.
+ * Reads approved monthly issues strictly from digest/data/.
+ */
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+function el(tag, attrs = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === 'className') {
+      node.className = value;
+    } else if (key === 'text') {
+      node.textContent = String(value);
+    } else {
+      node.setAttribute(key, String(value));
+    }
+  }
+  const items = Array.isArray(children) ? children : [children];
+  for (const child of items) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(typeof child === 'string' ? document.createTextNode(child) : child);
+  }
+  return node;
+}
+
+function safeHref(url) {
+  if (typeof url !== 'string' || !url.trim()) return null;
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^(\.{0,2}\/|#)[a-zA-Z0-9._/?=&%-]*$/.test(trimmed)) return trimmed;
+  return null;
+}
+
+function isValidSlug(slug) {
+  return typeof slug === 'string' && /^[a-z0-9-]+$/i.test(slug);
+}
+
+function formatDisplayDate(issue) {
+  if (typeof issue?.displayDate === 'string' && issue.displayDate.trim()) {
+    return issue.displayDate.trim();
+  }
+  const match = /^(\d{4})-(\d{2})$/.exec(String(issue?.date || ''));
+  if (match) {
+    const monthIndex = Number(match[2]) - 1;
+    if (monthIndex >= 0 && monthIndex < 12) {
+      return `${MONTH_NAMES[monthIndex]} ${match[1]}`;
+    }
+  }
+  return String(issue?.date || 'Monthly issue');
+}
+
+function formatPublishedDate(isoDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+  if (!match) return null;
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  if (monthIndex < 0 || monthIndex > 11 || day < 1 || day > 31) return null;
+  return `${MONTH_NAMES[monthIndex]} ${day}, ${match[1]}`;
+}
+
+function sortIssuesDescending(issues) {
+  if (!Array.isArray(issues)) return [];
+  return [...issues].sort((a, b) => {
+    const dateA = String(a?.date || '');
+    const dateB = String(b?.date || '');
+    if (dateA !== dateB) return dateB.localeCompare(dateA);
+    return (Number(b?.issueNumber) || 0) - (Number(a?.issueNumber) || 0);
+  });
+}
+
+function formatIssueLabel(issue) {
+  if (typeof issue?.issueNumber === 'number' && Number.isFinite(issue.issueNumber)) {
+    return `Issue ${String(issue.issueNumber).padStart(2, '0')}`;
+  }
+  return 'Monthly issue';
+}
+
+function resolveIssueHref(base, issue) {
+  const custom = safeHref(issue?.url);
+  if (custom) return custom;
+  const slug = isValidSlug(issue?.slug) ? issue.slug : '';
+  return `${base}/issue/?id=${encodeURIComponent(slug)}`;
+}
+
+function buildThemesLine(themes) {
+  if (!Array.isArray(themes) || themes.length === 0) return null;
+  return el('p', { className: 'digest-themes' }, [
+    el('span', { className: 'digest-themes-label', text: 'Themes: ' }),
+    document.createTextNode(themes.join(' \u00b7 ')),
+  ]);
+}
+
+function appendTextWithCitations(parent, text, validRefNumbers) {
+  const source = String(text || '');
+  if (!validRefNumbers || validRefNumbers.size === 0) {
+    parent.textContent = source;
+    return;
+  }
+
+  const pattern = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = pattern.exec(source)) !== null) {
+    if (match.index > lastIndex) {
+      parent.append(document.createTextNode(source.slice(lastIndex, match.index)));
+    }
+
+    const rawNums = match[1].split(',').map((s) => Number(s.trim()));
+    const allValid = rawNums.every((n) => validRefNumbers.has(n));
+
+    if (!allValid) {
+      parent.append(document.createTextNode(match[0]));
+    } else {
+      parent.append(document.createTextNode('['));
+      rawNums.forEach((num, idx) => {
+        if (idx > 0) parent.append(document.createTextNode(', '));
+        parent.append(
+          el('a', {
+            className: 'cite-link',
+            href: `#ref-${num}`,
+            'aria-label': `Reference ${num}`,
+            text: String(num),
+          }),
+        );
+      });
+      parent.append(document.createTextNode(']'));
+    }
+
+    lastIndex = pattern.lastIndex;
+  }
+
+  if (lastIndex < source.length) {
+    parent.append(document.createTextNode(source.slice(lastIndex)));
+  }
+}
+
+async function fetchJson(url) {
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!response.ok) {
+    throw new Error(`Unable to load ${url} (${response.status})`);
+  }
+  return response.json();
+}
+
+function renderHomepageFeature(container, issue, base) {
+  const issueHref = resolveIssueHref(base, issue);
+  const archiveHref = `${base}/`;
+  const displayDate = formatDisplayDate(issue);
+
+  const dateEl = issue?.date
+    ? el('time', { className: 'digest-issue-date', datetime: issue.date, text: displayDate })
+    : el('p', { className: 'digest-issue-date', text: displayDate });
+
+  const metaCol = el('div', { className: 'digest-feature-meta' }, [
+    dateEl,
+    el('span', { className: 'digest-issue-label', text: formatIssueLabel(issue) }),
+  ]);
+
+  const titleEl = el('h3', { className: 'digest-feature-title' }, [
+    el('a', { href: issueHref, text: issue.title }),
+  ]);
+
+  const actions = el('div', { className: 'digest-actions' }, [
+    el('a', { className: 'digest-primary-link', href: issueHref, text: 'Read Digest' }),
+    el('a', { className: 'digest-secondary-link', href: archiveHref, text: 'Browse archive' }),
+  ]);
+
+  container.replaceChildren(
+    metaCol,
+    el('div', { className: 'digest-feature-body' }, [
+      titleEl,
+      el('p', { className: 'digest-overview', text: issue.overview }),
+      buildThemesLine(issue.themes),
+      actions,
+    ]),
+  );
+}
+
+function renderHomepageEmpty(container, base) {
+  const metaCol = el('div', { className: 'digest-feature-meta' }, [
+    el('p', { className: 'digest-issue-date', text: 'Forthcoming' }),
+    el('span', { className: 'digest-issue-label', text: 'Monthly edition' }),
+  ]);
+
+  const bodyCol = el('div', { className: 'digest-feature-body' }, [
+    el('p', {
+      className: 'digest-overview',
+      text: 'The first approved monthly edition is in preparation and will appear here upon publication.',
+    }),
+    el('div', { className: 'digest-actions' }, [
+      el('a', { className: 'digest-secondary-link', href: `${base}/`, text: 'Browse archive' }),
+    ]),
+  ]);
+
+  container.replaceChildren(metaCol, bodyCol);
+}
+
+async function initHomepage(root) {
+  const container = root.querySelector('#digest-latest');
+  if (!container) return;
+  const base = root.getAttribute('data-digest-base') || './digest';
+
+  try {
+    const manifest = await fetchJson(`${base}/data/index.json`);
+    const issues = sortIssuesDescending(manifest.issues);
+
+    if (issues.length > 0) {
+      renderHomepageFeature(container, issues[0], base);
+      return;
+    }
+
+    renderHomepageEmpty(container, base);
+  } catch {
+    // Retain static HTML fallback if the manifest cannot be fetched.
+  }
+}
+
+function buildArchiveListItem(issue, base) {
+  const href = resolveIssueHref(base, issue);
+  const displayDate = formatDisplayDate(issue);
+
+  const head = el('div', { className: 'digest-entry-head' }, [
+    el('time', { className: 'when', datetime: issue.date || '', text: displayDate }),
+    el('span', { className: 'when', text: `\u00b7 ${formatIssueLabel(issue)}` }),
+  ]);
+
+  const title = el('a', { className: 'work-title', href, text: issue.title });
+  const summary = el('p', { className: 'digest-summary', text: issue.overview });
+  const themes = buildThemesLine(issue.themes);
+  const actions = el('div', { className: 'digest-actions' }, [
+    el('a', { className: 'digest-primary-link', href, text: 'Read Digest' }),
+  ]);
+
+  return el('li', {}, [head, title, summary, themes, actions]);
+}
+
+async function initArchive(root) {
+  const container = root.querySelector('#digest-archive-content');
+  if (!container) return;
+  const base = root.getAttribute('data-digest-base') || '.';
+
+  try {
+    const manifest = await fetchJson(`${base}/data/index.json`);
+    const issues = sortIssuesDescending(manifest.issues);
+
+    if (issues.length > 0) {
+      const byYear = new Map();
+      for (const issue of issues) {
+        const year = String(issue.date || '').slice(0, 4) || 'Archive';
+        if (!byYear.has(year)) byYear.set(year, []);
+        byYear.get(year).push(issue);
+      }
+
+      const years = Array.from(byYear.keys());
+      const nodes = [];
+
+      if (years.length > 1) {
+        nodes.push(
+          el('nav', { className: 'digest-year-nav', 'aria-label': 'Jump to year' }, [
+            el('span', { className: 'digest-year-nav-label', text: 'Years' }),
+            ...years.map((year) => el('a', { href: `#year-${year}`, text: year })),
+          ]),
+        );
+      }
+
+      for (const [year, yearIssues] of byYear.entries()) {
+        const headingId = `year-${year}`;
+        const countText = yearIssues.length === 1 ? '1 issue' : `${yearIssues.length} issues`;
+        const list = el(
+          'ol',
+          { className: 'digest-list' },
+          yearIssues.map((issue) => buildArchiveListItem(issue, base)),
+        );
+        nodes.push(
+          el('section', { className: 'block', 'aria-labelledby': headingId }, [
+            el('h2', { id: headingId, className: 'year' }, [
+              document.createTextNode(year),
+              el('span', { className: 'digest-year-count', text: countText }),
+            ]),
+            el('div', {}, [list]),
+          ]),
+        );
+      }
+      container.replaceChildren(...nodes);
+      return;
+    }
+
+    container.replaceChildren(
+      el('section', { className: 'block', 'aria-labelledby': 'published-issues' }, [
+        el('h2', { id: 'published-issues', text: 'Published Issues' }),
+        el('div', {}, [
+          el('p', {
+            className: 'digest-empty',
+            text: 'The first approved monthly edition is in preparation. Published issues will appear here in reverse chronological order.',
+          }),
+        ]),
+      ]),
+    );
+  } catch {
+    container.replaceChildren(
+      el('section', { className: 'block', 'aria-labelledby': 'archive-unavailable' }, [
+        el('h2', { id: 'archive-unavailable', text: 'Archive' }),
+        el('div', {}, [
+          el('p', {
+            className: 'digest-empty',
+            text: 'Unable to load the Research Digest index right now. Please try refreshing the page.',
+          }),
+        ]),
+      ]),
+    );
+  }
+}
+
+function renderIssueDocument(container, issue, options = {}) {
+  const { archiveHref = '../', prevIssue = null, nextIssue = null, issueBase = '..' } = options;
+  const displayDate = formatDisplayDate(issue);
+  const publishedText = formatPublishedDate(issue?.publishedAt);
+
+  const validRefNumbers = new Set(
+    Array.isArray(issue?.references)
+      ? issue.references.map((r, idx) => Number(r?.number) || idx + 1)
+      : [],
+  );
+
+  document.title = `${issue.title} | Research Digest | Ezra Yu`;
+  const descMeta = document.querySelector('meta[name="description"]');
+  if (descMeta && issue.overview) {
+    descMeta.setAttribute('content', issue.overview);
+  }
+
+  const fragments = [];
+
+  fragments.push(
+    el('nav', { className: 'breadcrumb', 'aria-label': 'Breadcrumb' }, [
+      el('a', { href: archiveHref, text: 'Research Digest' }),
+      el('span', { 'aria-hidden': 'true', text: '/' }),
+      el('span', { text: displayDate }),
+    ]),
+  );
+
+  const tocItems = [];
+  if (Array.isArray(issue.editorialIntroduction) && issue.editorialIntroduction.length > 0) {
+    tocItems.push({ id: 'editorial-introduction', label: 'Editorial Introduction' });
+  }
+  if (Array.isArray(issue.keyDevelopments) && issue.keyDevelopments.length > 0) {
+    tocItems.push({ id: 'key-developments', label: 'Key Developments' });
+  }
+  if (Array.isArray(issue.sections)) {
+    for (const sec of issue.sections) {
+      if (sec && sec.id && sec.title) {
+        tocItems.push({ id: sec.id, label: sec.title });
+      }
+    }
+  }
+  if (issue.implications && Array.isArray(issue.implications.paragraphs) && issue.implications.paragraphs.length > 0) {
+    tocItems.push({ id: 'implications', label: 'Implications' });
+  }
+  if (Array.isArray(issue.references) && issue.references.length > 0) {
+    tocItems.push({ id: 'references', label: 'References' });
+  }
+
+  const metaParts = [];
+  if (issue.date) {
+    metaParts.push(el('time', { datetime: issue.date, text: displayDate }));
+  } else {
+    metaParts.push(document.createTextNode(displayDate));
+  }
+  metaParts.push(document.createTextNode(` \u00b7 ${formatIssueLabel(issue)}`));
+  if (publishedText) {
+    metaParts.push(document.createTextNode(` \u00b7 Published ${publishedText}`));
+  }
+
+  const headerChildren = [
+    el('p', { className: 'digest-meta' }, metaParts),
+    el('h1', { className: 'digest-title', text: issue.title }),
+    buildThemesLine(issue.themes),
+  ];
+
+  if (tocItems.length > 0) {
+    headerChildren.push(
+      el('nav', { className: 'digest-toc', 'aria-label': 'In this issue' }, [
+        el('p', { className: 'digest-toc-label', text: 'In this issue' }),
+        el(
+          'ul',
+          {},
+          tocItems.map((item) =>
+            el('li', {}, [el('a', { href: `#${item.id}`, text: item.label })]),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  fragments.push(el('header', { className: 'digest-header' }, headerChildren));
+
+  if (Array.isArray(issue.editorialIntroduction) && issue.editorialIntroduction.length > 0) {
+    const introBody = el('div');
+    for (const para of issue.editorialIntroduction) {
+      const p = el('p');
+      appendTextWithCitations(p, para, validRefNumbers);
+      introBody.append(p);
+    }
+    fragments.push(
+      el('section', { className: 'block', 'aria-labelledby': 'editorial-introduction' }, [
+        el('h2', { id: 'editorial-introduction', text: 'Editorial Introduction' }),
+        introBody,
+      ]),
+    );
+  }
+
+  if (Array.isArray(issue.keyDevelopments) && issue.keyDevelopments.length > 0) {
+    const list = el(
+      'ul',
+      { className: 'digest-highlights' },
+      issue.keyDevelopments.map((item) => {
+        const p = el('p');
+        appendTextWithCitations(p, item.summary, validRefNumbers);
+        return el('li', {}, [el('h3', { text: item.heading }), p]);
+      }),
+    );
+    fragments.push(
+      el('section', { className: 'block', 'aria-labelledby': 'key-developments' }, [
+        el('h2', { id: 'key-developments', text: 'Key Scientific Developments' }),
+        el('div', {}, [list]),
+      ]),
+    );
+  }
+
+  if (Array.isArray(issue.sections)) {
+    for (const sec of issue.sections) {
+      if (!sec || !sec.title) continue;
+      const secId = isValidSlug(sec.id) ? sec.id : 'section';
+      const content = el('div');
+
+      if (Array.isArray(sec.paragraphs)) {
+        for (const para of sec.paragraphs) {
+          const p = el('p');
+          appendTextWithCitations(p, para, validRefNumbers);
+          content.append(p);
+        }
+      }
+
+      if (Array.isArray(sec.topics) && sec.topics.length > 0) {
+        const topicsWrap = el('div', { className: 'digest-section-topics' });
+        for (const topic of sec.topics) {
+          const bodyP = el('p');
+          appendTextWithCitations(bodyP, topic.body, validRefNumbers);
+          topicsWrap.append(
+            el('div', { className: 'topic' }, [
+              el('h3', { text: topic.heading }),
+              bodyP,
+            ]),
+          );
+        }
+        content.append(topicsWrap);
+      }
+
+      if (sec.methodologicalNote) {
+        const noteEl = el('aside', { className: 'digest-callout' }, [
+          el('strong', { text: 'Methodological note: ' }),
+        ]);
+        const span = el('span');
+        appendTextWithCitations(span, sec.methodologicalNote, validRefNumbers);
+        noteEl.append(span);
+        content.append(noteEl);
+      }
+
+      fragments.push(
+        el('section', { className: 'block', 'aria-labelledby': secId }, [
+          el('h2', { id: secId, text: sec.title }),
+          content,
+        ]),
+      );
+    }
+  }
+
+  if (issue.implications && Array.isArray(issue.implications.paragraphs)) {
+    const impContent = el('div');
+    for (const para of issue.implications.paragraphs) {
+      const p = el('p');
+      appendTextWithCitations(p, para, validRefNumbers);
+      impContent.append(p);
+    }
+
+    if (Array.isArray(issue.implications.points) && issue.implications.points.length > 0) {
+      const pts = el(
+        'ul',
+        { className: 'digest-implications-list' },
+        issue.implications.points.map((pt) => {
+          const detailP = el('p');
+          appendTextWithCitations(detailP, pt.detail, validRefNumbers);
+          return el('li', {}, [el('strong', { text: pt.label }), detailP]);
+        }),
+      );
+      impContent.append(pts);
+    }
+
+    fragments.push(
+      el('section', { className: 'block', 'aria-labelledby': 'implications' }, [
+        el('h2', { id: 'implications', text: 'Implications for Epidemiological Research' }),
+        impContent,
+      ]),
+    );
+  }
+
+  if (Array.isArray(issue.references) && issue.references.length > 0) {
+    const refList = el(
+      'ol',
+      { className: 'citations digest-refs' },
+      issue.references.map((ref, idx) => {
+        const num = Number(ref.number) || idx + 1;
+        const href = safeHref(ref.url);
+
+        const titleNode = href
+          ? el('a', {
+              className: 'digest-ref-title',
+              href,
+              rel: 'noopener noreferrer',
+              text: ref.title,
+            })
+          : el('span', { className: 'digest-ref-title-text', text: ref.title });
+
+        const venueParts = [ref.venue, ref.theme].filter(Boolean).join(' \u00b7 ');
+        const detailChildren = [
+          titleNode,
+          ref.authors ? el('span', { className: 'authors', text: ref.authors }) : null,
+          venueParts ? el('span', { className: 'venue', text: venueParts }) : null,
+          ref.note ? el('span', { className: 'digest-ref-note', text: ref.note }) : null,
+        ];
+
+        return el('li', { id: `ref-${num}` }, [
+          el('span', { className: 'digest-ref-num', text: `[${num}]` }),
+          el('div', {}, detailChildren),
+        ]);
+      }),
+    );
+
+    fragments.push(
+      el('section', { className: 'block', 'aria-labelledby': 'references' }, [
+        el('h2', { id: 'references', text: 'References & Sources' }),
+        el('div', {}, [refList]),
+      ]),
+    );
+  }
+
+  const neighborLinks = [];
+  if (nextIssue) {
+    neighborLinks.push(
+      el('a', {
+        href: resolveIssueHref(issueBase, nextIssue),
+        text: `Newer: ${formatDisplayDate(nextIssue)}`,
+      }),
+    );
+  }
+  if (prevIssue) {
+    neighborLinks.push(
+      el('a', {
+        href: resolveIssueHref(issueBase, prevIssue),
+        text: `Older: ${formatDisplayDate(prevIssue)}`,
+      }),
+    );
+  }
+
+  fragments.push(
+    el('nav', { className: 'digest-pager', 'aria-label': 'Digest navigation' }, [
+      el('a', { href: archiveHref, text: '\u2190 Back to Research Digest archive' }),
+      neighborLinks.length > 0
+        ? el('div', { className: 'digest-pager-neighbors' }, neighborLinks)
+        : null,
+    ]),
+  );
+
+  container.replaceChildren(el('article', { className: 'digest-article' }, fragments));
+}
+
+function renderIssueUnavailable(container, archiveHref, isForthcoming) {
+  container.replaceChildren(
+    el('nav', { className: 'breadcrumb', 'aria-label': 'Breadcrumb' }, [
+      el('a', { href: archiveHref, text: 'Research Digest' }),
+    ]),
+    el('h1', {
+      className: 'digest-title',
+      text: isForthcoming ? 'Forthcoming' : 'Issue not found',
+    }),
+    el('p', {
+      className: 'lede',
+      text: isForthcoming
+        ? 'The first approved monthly Research Digest edition is in preparation.'
+        : 'The requested Research Digest edition is not available.',
+    }),
+    el('div', { className: 'digest-actions' }, [
+      el('a', { className: 'digest-secondary-link', href: archiveHref, text: 'Browse archive' }),
+    ]),
+  );
+}
+
+async function initProductionIssue(root) {
+  const container = root.querySelector('#digest-issue-content');
+  if (!container) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const requestedId = params.get('id');
+
+  try {
+    const manifest = await fetchJson('../data/index.json');
+    const issues = sortIssuesDescending(manifest.issues);
+
+    if (issues.length === 0) {
+      renderIssueUnavailable(container, '../', !requestedId);
+      return;
+    }
+
+    let targetIndex = 0;
+    if (requestedId) {
+      if (!isValidSlug(requestedId)) {
+        renderIssueUnavailable(container, '../', false);
+        return;
+      }
+      targetIndex = issues.findIndex((item) => item.slug === requestedId);
+      if (targetIndex === -1) {
+        renderIssueUnavailable(container, '../', false);
+        return;
+      }
+    }
+
+    const entry = issues[targetIndex];
+    const dataPath = entry.dataPath
+      ? `../${entry.dataPath.replace(/^\.?\//, '')}`
+      : `../data/issues/${entry.slug}.json`;
+    const issue = await fetchJson(dataPath);
+
+    renderIssueDocument(container, issue, {
+      archiveHref: '../',
+      issueBase: '..',
+      nextIssue: targetIndex > 0 ? issues[targetIndex - 1] : null,
+      prevIssue: targetIndex < issues.length - 1 ? issues[targetIndex + 1] : null,
+    });
+  } catch {
+    renderIssueUnavailable(container, '../', false);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const viewRoot = document.querySelector('[data-digest-view]');
+  if (!viewRoot) return;
+
+  const view = viewRoot.getAttribute('data-digest-view');
+  if (view === 'home') {
+    initHomepage(viewRoot);
+  } else if (view === 'archive') {
+    initArchive(viewRoot);
+  } else if (view === 'issue') {
+    initProductionIssue(viewRoot);
+  }
+});

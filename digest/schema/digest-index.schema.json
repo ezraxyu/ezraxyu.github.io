@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ezraxyu.github.io/digest/schema/digest-index.schema.json",
+  "title": "Research Digest Archive Manifest",
+  "description": "Static JSON index listing all approved monthly Research Digest issues for the homepage and archive.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updatedAt", "issues"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "updatedAt": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "ISO date (YYYY-MM-DD) when the manifest was last updated by RIS, or null before first publication."
+    },
+    "issues": {
+      "type": "array",
+      "description": "Approved monthly issues, recommended reverse chronological order by date.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "issueNumber",
+          "date",
+          "displayDate",
+          "title",
+          "overview",
+          "themes",
+          "dataPath"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}$",
+            "description": "URL-safe YYYY-MM identifier matching digest/data/issues/<slug>.json."
+          },
+          "issueNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}$"
+          },
+          "displayDate": {
+            "type": "string",
+            "minLength": 4
+          },
+          "publishedAt": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "overview": {
+            "type": "string",
+            "minLength": 1
+          },
+          "themes": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "dataPath": {
+            "type": "string",
+            "pattern": "^data/issues/[0-9]{4}-[0-9]{2}\\.json$"
+          },
+          "url": {
+            "type": ["string", "null"],
+            "description": "Optional custom relative URL; omit to use default ./issue/?id=<slug>."
+          }
+        }
+      }
+    }
+  }
+}
