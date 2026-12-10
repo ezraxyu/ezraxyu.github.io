@@ -158,30 +158,22 @@ function renderHomepageFeature(container, issue, base) {
     el('h3', { className: 'digest-feature-title' }, [
       el('a', { href: issueHref, text: issue.title }),
     ]),
-    el('div', { className: 'digest-actions' }, [
-      el('a', { className: 'digest-secondary-link', href: issueHref, text: 'Read latest Digest' }),
-      el('a', { className: 'digest-secondary-link', href: `${base}/`, text: 'Browse archive' }),
+    el('div', { className: 'digest-newsletter-footer' }, [
+      el('span', { text: 'Latest monthly edition' }),
+      el('a', { className: 'digest-feed-link', href: issueHref, text: 'Read Digest →' }),
+      el('a', { className: 'digest-feed-link', href: `${base}/`, text: 'Archive' }),
     ]),
   );
 }
 
 function renderHomepageEmpty(container, base) {
-  const metaCol = el('div', { className: 'digest-feature-meta' }, [
-    el('p', { className: 'digest-issue-date', text: 'Forthcoming' }),
-    el('span', { className: 'digest-issue-label', text: 'Monthly edition' }),
-  ]);
-
-  const bodyCol = el('div', { className: 'digest-feature-body' }, [
-    el('p', {
-      className: 'digest-overview',
-      text: 'The first approved monthly edition is in preparation and will appear here upon publication.',
-    }),
-    el('div', { className: 'digest-actions' }, [
-      el('a', { className: 'digest-secondary-link', href: `${base}/`, text: 'Browse archive' }),
+  container.replaceChildren(
+    el('p', { className: 'digest-feed-label', text: 'The first monthly edition is in preparation.' }),
+    el('div', { className: 'digest-newsletter-footer' }, [
+      el('span', { text: 'Curated research literature' }),
+      el('a', { className: 'digest-feed-link', href: `${base}/`, text: 'Explore Digest →' }),
     ]),
-  ]);
-
-  container.replaceChildren(metaCol, bodyCol);
+  );
 }
 
 async function initHomepage(root) {
