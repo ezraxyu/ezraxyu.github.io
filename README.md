@@ -16,3 +16,9 @@ The publication page is the single citation source. Add a list item under its ye
 To preview privately, run `python -m http.server 4173 --bind 127.0.0.1` from the repository root and open `http://127.0.0.1:4173/`. Check all four navigation links, research anchors and a narrow mobile layout. The about and resume URLs redirect older bookmarks.
 
 For a future page, copy an inner page, update the title, description, canonical URL and content, then update navigation in all four pages. Keep one current-page marker per navigation. Review changes on a development branch before merging to the publishing branch. Keep private source documents outside this repository.
+
+## Copyright and third-party notices
+
+Copyright © 2026 Ezra Yu, to the extent of his rights in the original website content and original contributions. All rights reserved for those materials except where explicitly indicated otherwise or permitted by applicable law. Public availability of this repository is not a general grant of permission to reuse those materials.
+
+The website originated from the Academic Pages template. Applicable upstream code and other third-party material retain their respective copyright notices and license terms. The inherited template notice is preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This statement does not limit rights granted by third-party licenses or licenses previously granted for earlier versions. Publications, external materials, and third-party assets remain subject to their respective rights.
