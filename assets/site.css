@@ -21,6 +21,14 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .brand { font: 1.65rem var(--serif); letter-spacing: -.045em; text-decoration: none; color: var(--ink); }
 nav { display: flex; gap: clamp(14px, 3vw, 33px); }
 nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: .94rem; }
+/* Compact fifth navigation item for the research newsletter. */
+.mast nav { gap: clamp(10px, 2vw, 23px); flex-wrap: wrap; }
+.mast nav .digest-nav-link { gap: .32rem; white-space: nowrap; }
+.digest-nav-icon { flex: none; width: 14px; height: 14px; }
+@media (max-width: 700px) {
+  .mast { flex-wrap: wrap; }
+  .mast nav { justify-content: flex-start; gap: 0 .85rem; }
+}
 nav a[aria-current="page"], nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .48em; }
 main { margin-block: clamp(40px, 6vw, 78px) 64px; }
 h1, h2, h3, p, ul, ol { margin: 0; }
