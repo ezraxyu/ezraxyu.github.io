@@ -147,6 +147,74 @@ async function fetchJson(url) {
   return response.json();
 }
 
+/* RIS publishes its signed native issue JSON and a generated public index.
+ * Prefer that actual index; retain the original empty/legacy manifest only
+ * before the first RIS publication. Never read private drafts or Drive.
+ */
+async function loadPublishedIssues(base) {
+  const response = await fetch(`${base}/data/issues.json`, { headers: { Accept: 'application/json' }, cache: 'no-cache' });
+  if (response.status === 404) {
+    return sortIssuesDescending((await fetchJson(`${base}/data/index.json`)).issues);
+  }
+  if (!response.ok) throw new Error('Published Digest index unavailable');
+  const manifest = await response.json();
+  if (manifest.schema_version !== 'ris.digest.data.v1' || !Array.isArray(manifest.issues)) {
+    throw new Error('Invalid published Digest index');
+  }
+  const months = new Set();
+  return sortIssuesDescending(manifest.issues.map((entry) => {
+    if (entry.schema_version !== 'ris.digest.v1' ||
+        !/^\d{4}-(0[1-9]|1[0-2])$/.test(entry.month) ||
+        months.has(entry.month) || typeof entry.title !== 'string' ||
+        entry.json_path !== `digest/${entry.month}/issue.json` ||
+        !Number.isInteger(entry.source_count) || entry.source_count < 1 ||
+        !Number.isInteger(entry.theme_count) || entry.theme_count < 1 ||
+        !Array.isArray(entry.sources) || entry.sources.length !== entry.source_count) {
+      throw new Error('Invalid published Digest entry');
+    }
+    months.add(entry.month);
+    const sources = entry.source_count;
+    const themes = entry.theme_count;
+    return {
+      slug: entry.month, date: entry.month, title: entry.title,
+      dataPath: `${entry.month}/issue.json`,
+      overview: `${sources} ${sources === 1 ? 'publication' : 'publications'} · ${themes} ${themes === 1 ? 'theme' : 'themes'}`,
+      nativeEntry: entry,
+    };
+  }));
+}
+
+function adaptNativeIssue(raw, entry) {
+  const native = entry.nativeEntry;
+  if (!native || raw.schema_version !== 'ris.digest.v1' ||
+      raw.month !== entry.date || raw.title !== entry.title ||
+      !Array.isArray(raw.sources) || raw.sources.length !== native.source_count ||
+      !Array.isArray(raw.themes) || raw.themes.length !== native.theme_count) {
+    throw new Error('Published issue does not match the archive index');
+  }
+  const sourceNumbers = new Map();
+  const references = raw.sources.map((source, index) => {
+    const metadata = native.sources.find(item => item.identifier === source.identifier);
+    if (!metadata || metadata.title !== source.title || metadata.published !== source.published ||
+        sourceNumbers.has(source.identifier) || !safeHref(metadata.url)) {
+      throw new Error('Published source does not match the archive index');
+    }
+    sourceNumbers.set(source.identifier, index + 1);
+    return { number: index + 1, title: source.title, url: metadata.url, note: `Published ${source.published}` };
+  });
+  const sections = raw.themes.map((theme, index) => {
+    if (typeof theme.heading !== 'string' || typeof theme.synthesis !== 'string' ||
+        typeof theme.limitations !== 'string' || !Array.isArray(theme.sources) ||
+        !theme.sources.length || theme.sources.some(id => !sourceNumbers.has(id))) {
+      throw new Error('Invalid published issue theme');
+    }
+    const citations = theme.sources.map(id => sourceNumbers.get(id)).join(', ');
+    return { id: `theme-${index + 1}`, title: theme.heading,
+      paragraphs: [`${theme.synthesis} [${citations}]`, `Limitations. ${theme.limitations}`] };
+  });
+  return { title: raw.title, date: raw.month, themes: raw.themes.map(t => t.heading), sections, references };
+}
+
 function renderHomepageFeature(container, issue, base) {
   const issueHref = resolveIssueHref(base, issue);
   const displayDate = formatDisplayDate(issue);
@@ -182,8 +250,7 @@ async function initHomepage(root) {
   const base = root.getAttribute('data-digest-base') || './digest';
 
   try {
-    const manifest = await fetchJson(`${base}/data/index.json`);
-    const issues = sortIssuesDescending(manifest.issues);
+    const issues = await loadPublishedIssues(base);
 
     if (issues.length > 0) {
       renderHomepageFeature(container, issues[0], base);
@@ -224,8 +291,7 @@ async function initArchive(root) {
   const base = root.getAttribute('data-digest-base') || '.';
 
   try {
-    const manifest = await fetchJson(`${base}/data/index.json`);
-    const issues = sortIssuesDescending(manifest.issues);
+    const issues = await loadPublishedIssues(base);
 
     if (issues.length > 0) {
       const byYear = new Map();
@@ -586,8 +652,7 @@ async function initProductionIssue(root) {
   const requestedId = params.get('id');
 
   try {
-    const manifest = await fetchJson('../data/index.json');
-    const issues = sortIssuesDescending(manifest.issues);
+    const issues = await loadPublishedIssues('..');
 
     if (issues.length === 0) {
       renderIssueUnavailable(container, '../', !requestedId);
@@ -611,7 +676,8 @@ async function initProductionIssue(root) {
     const dataPath = entry.dataPath
       ? `../${entry.dataPath.replace(/^\.?\//, '')}`
       : `../data/issues/${entry.slug}.json`;
-    const issue = await fetchJson(dataPath);
+    const rawIssue = await fetchJson(dataPath);
+    const issue = entry.nativeEntry ? adaptNativeIssue(rawIssue, entry) : rawIssue;
 
     renderIssueDocument(container, issue, {
       archiveHref: '../',
