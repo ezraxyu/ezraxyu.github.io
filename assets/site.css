@@ -46,7 +46,8 @@ p + p { margin-top: .85rem; }
 .bio { max-width: none; margin-top: .2rem; }
 .portrait { grid-column: 3; grid-row: 1; justify-self: end; width: 136px; max-width: 100%; height: auto; display: block; border-radius: 2px; }
 .contacts { display: flex; flex-wrap: wrap; gap: .27rem 1.25rem; margin-top: 1.2rem; font-size: .94rem; }
-.contacts a { padding-block: .3rem; }
+.contacts a { display: inline-flex; align-items: center; gap: .38rem; padding-block: .3rem; white-space: nowrap; }
+.contacts a svg { width: 17px; height: 17px; flex: none; }
 .band { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.65rem; }
 .band h2 { margin-bottom: 1rem; }
 .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1.5rem; }
