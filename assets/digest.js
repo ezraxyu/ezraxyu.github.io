@@ -149,34 +149,18 @@ async function fetchJson(url) {
 
 function renderHomepageFeature(container, issue, base) {
   const issueHref = resolveIssueHref(base, issue);
-  const archiveHref = `${base}/`;
   const displayDate = formatDisplayDate(issue);
-
   const dateEl = issue?.date
-    ? el('time', { className: 'digest-issue-date', datetime: issue.date, text: displayDate })
-    : el('p', { className: 'digest-issue-date', text: displayDate });
-
-  const metaCol = el('div', { className: 'digest-feature-meta' }, [
-    dateEl,
-    el('span', { className: 'digest-issue-label', text: formatIssueLabel(issue) }),
-  ]);
-
-  const titleEl = el('h3', { className: 'digest-feature-title' }, [
-    el('a', { href: issueHref, text: issue.title }),
-  ]);
-
-  const actions = el('div', { className: 'digest-actions' }, [
-    el('a', { className: 'digest-primary-link', href: issueHref, text: 'Read Digest' }),
-    el('a', { className: 'digest-secondary-link', href: archiveHref, text: 'Browse archive' }),
-  ]);
-
+    ? el('time', { className: 'digest-feed-label', datetime: issue.date, text: displayDate })
+    : el('p', { className: 'digest-feed-label', text: displayDate });
   container.replaceChildren(
-    metaCol,
-    el('div', { className: 'digest-feature-body' }, [
-      titleEl,
-      el('p', { className: 'digest-overview', text: issue.overview }),
-      buildThemesLine(issue.themes),
-      actions,
+    dateEl,
+    el('h3', { className: 'digest-feature-title' }, [
+      el('a', { href: issueHref, text: issue.title }),
+    ]),
+    el('div', { className: 'digest-actions' }, [
+      el('a', { className: 'digest-secondary-link', href: issueHref, text: 'Read latest Digest' }),
+      el('a', { className: 'digest-secondary-link', href: `${base}/`, text: 'Browse archive' }),
     ]),
   );
 }
