@@ -263,8 +263,16 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
   gap: 1.55rem;
   margin-top: 1.8rem;
 }
-.home-research-intelligence > .digest-newsletter { max-width: none; margin-top: 0; }
-.ris-roadmap { min-width: 0; border-left: 1px solid var(--line); padding: .8rem 0 .25rem 1.55rem; }
+.home-research-intelligence > [data-digest-view="home"].digest-newsletter {
+  max-width: none;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ris-roadmap { min-width: 0; border-left: 1px solid var(--line); padding: 0 0 .25rem 1.55rem; }
 .ris-roadmap h2 { font: 600 1.32rem/1.25 var(--sans); letter-spacing: -.035em; }
 .ris-intro { margin-top: .36rem; font-size: .81rem; line-height: 1.5; color: var(--muted); }
 .ris-timeline { list-style: none; padding: 0; margin-top: .95rem; }
@@ -287,7 +295,7 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 .ris-stage p { margin-top: .22rem; font-size: .83rem; line-height: 1.5; }
 @media (max-width: 700px) {
   .home-research-intelligence { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-  .ris-roadmap { border-left: 0; border-top: 1px solid var(--line); padding: 1.1rem .1rem 0; }
+  .ris-roadmap { border-left: 0; border-top: 1px solid var(--line); padding: 1.1rem 0 0; }
 }
 @media (max-width: 480px) {
   .ris-roadmap h2 { font-size: 1.18rem; }
