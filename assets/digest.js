@@ -687,6 +687,34 @@ async function initProductionIssue(root) {
   }
 }
 
+/* The public catalogue is regenerated weekly. Apply embedding-only spacing
+ * from the site shell, not to the generated catalogue or its standalone view. */
+function alignEmbeddedExplorer(root) {
+  const frame = root.querySelector('.ris-explorer-frame');
+  if (!frame) return;
+  const align = () => {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc?.querySelector('#ris-explorer-data') || doc.getElementById('ris-embedded-style')) return;
+      const style = doc.createElement('style');
+      style.id = 'ris-embedded-style';
+      style.textContent = `
+        body { max-width: none; margin: 0; padding: 0 0 1rem; color: #202b26; font: 1.0625rem/1.68 "Segoe UI", Arial, sans-serif; }
+        header { border: 0; padding: 0; margin: 0 0 1rem; }
+        header h1 { display: none; }
+        .meta-note { margin: 0; color: #4e5b54; }
+        .controls { gap: .55rem; }
+        @media (max-width: 850px) { .controls { grid-template-columns: 1fr; } }
+      `;
+      doc.head.appendChild(style);
+    } catch {
+      // Preserve the standalone catalogue layout if embedding is unavailable.
+    }
+  };
+  frame.addEventListener('load', align);
+  align();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const viewRoot = document.querySelector('[data-digest-view]');
   if (!viewRoot) return;
@@ -696,6 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHomepage(viewRoot);
   } else if (view === 'archive') {
     initArchive(viewRoot);
+    alignEmbeddedExplorer(viewRoot);
   } else if (view === 'issue') {
     initProductionIssue(viewRoot);
   }
