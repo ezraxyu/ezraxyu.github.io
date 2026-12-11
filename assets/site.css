@@ -320,10 +320,10 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 /* RIS combines the approved Digest archive and the existing public Explorer.
    Keep the embedded catalogue independently scrollable to avoid rendering the
    entire growing catalogue as a very long landing page. */
-.ris-digest-section { margin-top: 2.1rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
-.ris-digest-section > h2 { font: 1.65rem/1.3 var(--serif); margin: 0 0 .65rem; }
+.ris-digest-section, .ris-explorer-section { margin-top: 2.1rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.ris-digest-section > h2, .ris-explorer-section > h2 { font: 1.65rem/1.3 var(--serif); letter-spacing: -.025em; margin: 0 0 .65rem; }
 .ris-digest-section > p { color: var(--muted); }
-.ris-explorer-section { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); scroll-margin-top: 1.5rem; }
+.ris-explorer-section { scroll-margin-top: 1.5rem; }
 .ris-explorer-frame { display: block; width: 100%; height: min(840px, 85vh); min-height: 540px; border: 0; background: transparent; }
 .ris-explorer-fallback { font-size: .9rem; color: var(--muted); text-align: right; }
 @media (max-width: 640px) { .ris-explorer-frame { height: 76vh; min-height: 460px; } }
