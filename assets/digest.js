@@ -257,10 +257,7 @@ async function initHomepage(root) {
       return;
     }
 
-    // Preserve the editorial reading list until the first approved monthly issue is available.
-    if (!container.querySelector('[data-selected-literature]')) {
-      renderHomepageEmpty(container, base);
-    }
+    renderHomepageEmpty(container, base);
   } catch {
     // Retain static HTML fallback if the manifest cannot be fetched.
   }
