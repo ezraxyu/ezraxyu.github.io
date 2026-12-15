@@ -808,6 +808,8 @@ function alignEmbeddedExplorer(root) {
         #ris-explorer-pager button { padding: .35rem .65rem; min-height: 36px; }
         #ris-explorer-pager button:disabled { opacity: .5; cursor: default; }
         #ris-explorer-pager[hidden], .card[hidden] { display: none; }
+        /* Keep advanced result-set facets on the standalone catalogue only. */
+        #public-facets { display: none !important; }
         @media (max-width: 850px) { .controls { grid-template-columns: 1fr; } }
       `;
       doc.head.appendChild(style);
