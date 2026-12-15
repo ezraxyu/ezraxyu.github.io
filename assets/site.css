@@ -401,3 +401,20 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
     width: 1px; height: .6rem;
   }
 }
+
+/* Focus the academic homepage on the researcher; keep RIS detail on its own page. */
+.home-main .bio { max-width: 76ch; }
+.ris-method-note {
+  margin-top: 1.15rem; padding: .8rem 1rem;
+  border-left: 2px solid var(--line); color: var(--muted);
+}
+.ris-method-note h2 { font: 600 1rem/1.4 var(--sans); margin-bottom: .35rem; color: var(--ink); }
+.ris-method-note p { font-size: .95rem; line-height: 1.65; }
+.ris-dedicated-roadmap {
+  margin-top: 2.1rem; padding-top: 1.4rem; border-top: 1px solid var(--line);
+}
+.ris-dedicated-roadmap > h2 { font: 1.65rem/1.3 var(--serif); letter-spacing: -.025em; }
+.ris-dedicated-roadmap .ris-stage h3 { margin: 0; font: 600 1rem/1.4 var(--sans); }
+.ris-dedicated-roadmap .ris-timeline { max-width: 76ch; }
+.ris-dedicated-roadmap .ris-stage { padding-bottom: .85rem; }
+.ris-dedicated-roadmap .ris-stage:last-child { padding-bottom: 0; }
