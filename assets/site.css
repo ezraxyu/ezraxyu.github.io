@@ -523,3 +523,12 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 @media (max-width: 600px) { .wrap > .footer-details { justify-content: flex-start; } }
 @media (pointer: coarse) { .appearance-buttons button { width: 44px; height: 44px; } }
 @media print { .appearance-control { display: none; } }
+
+/* Compact public Digest archive: one linked month per row, divided by year. */
+[data-digest-view="archive"] .digest-archive-year { margin-top: 1rem; padding-top: .75rem; }
+[data-digest-view="archive"] .digest-archive-year:first-of-type { border-top: 0; padding-top: 0; }
+[data-digest-view="archive"] .digest-archive-year h3 { font: 1.25rem/1.35 var(--serif); margin: 0 0 .35rem; }
+[data-digest-view="archive"] .digest-archive-year .digest-list { margin: 0; }
+[data-digest-view="archive"] .digest-archive-year .digest-list li { margin: 0; padding: 0; border: 0; }
+[data-digest-view="archive"] .digest-archive-year .work-title { display: inline-block; padding-block: .22rem; font-size: 1rem; }
+.ris-digest-section > .digest-archive-note { margin-top: .85rem; font-size: .85rem; font-style: italic; }
