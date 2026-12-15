@@ -337,3 +337,67 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 .ris-home-explore-link svg { flex: none; }
 .ris-home-explore-link span:last-child { margin-left: auto; }
 .ris-home-explore-link:hover { border-color: var(--accent); text-decoration: underline; }
+
+/* Public RIS roadmap and conceptual scientific progression. */
+.ris-stage-development .ris-stage-marker {
+  border-color: var(--accent);
+}
+.ris-stage-development .ris-stage-marker::after {
+  content: ""; width: .36rem; height: .36rem; border-radius: 50%;
+  background: var(--accent);
+}
+.ris-stage-development .ris-stage-status { color: var(--accent); }
+.ris-progression {
+  margin: 1.65rem 0 0;
+  padding: 1.1rem 0 .15rem;
+}
+.ris-progression-steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none; padding: 0; gap: 1rem;
+}
+.ris-progression-step {
+  position: relative; display: grid; justify-items: center;
+  align-content: start; text-align: center; min-width: 0;
+}
+.ris-progression-icon {
+  display: grid; place-items: center; width: 3rem; height: 3rem;
+  border: 1px solid var(--accent); border-radius: 50%;
+  color: var(--accent); background: rgba(49, 91, 71, .045);
+}
+.ris-progression-icon svg { width: 1.45rem; height: 1.45rem; }
+.ris-progression-step:not(:last-child)::after {
+  content: ""; position: absolute; top: 1.5rem;
+  left: calc(50% + 2.2rem); right: calc(-50% + 1.2rem);
+  height: 1px; background: var(--line);
+}
+.ris-progression-step:not(:last-child)::before {
+  content: ""; position: absolute; top: calc(1.5rem - 3px);
+  right: calc(-50% + 1.2rem); width: 6px; height: 6px;
+  border-top: 1px solid var(--line); border-right: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+.ris-progression-name {
+  margin-top: .55rem; font: 600 1rem/1.4 var(--sans);
+}
+.ris-progression-detail { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.ris-progression figcaption {
+  margin-top: 1rem; text-align: center; color: var(--muted);
+  font: .88rem/1.5 var(--sans);
+}
+@media (max-width: 600px) {
+  .ris-progression { padding: .25rem 0 0; }
+  .ris-progression-steps { grid-template-columns: 1fr; gap: 1rem; max-width: 18rem; margin-inline: auto; }
+  .ris-progression-step {
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    column-gap: .85rem; align-items: center; justify-items: start; text-align: left;
+  }
+  .ris-progression-icon { grid-row: span 2; width: 2.6rem; height: 2.6rem; }
+  .ris-progression-icon svg { width: 1.25rem; height: 1.25rem; }
+  .ris-progression-name { margin-top: 0; align-self: end; }
+  .ris-progression-detail { align-self: start; }
+  .ris-progression-step:not(:last-child)::before { display: none; }
+  .ris-progression-step:not(:last-child)::after {
+    top: auto; bottom: -.8rem; left: 1.3rem; right: auto;
+    width: 1px; height: .6rem;
+  }
+}
