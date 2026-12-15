@@ -9,7 +9,10 @@
     if (choice === 'system') delete document.documentElement.dataset.appearance;
     else document.documentElement.dataset.appearance = choice;
     for (const button of document.querySelectorAll('[data-theme-choice]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.themeChoice === choice));
+      const selected = button.dataset.themeChoice === choice;
+      button.setAttribute('aria-pressed', String(selected));
+      const label = button.dataset.themeChoice === 'light' ? 'Light appearance' : 'Dark appearance';
+      button.title = selected ? label + ' (click again to follow system)' : label;
     }
   }
   function initialize() {
@@ -17,7 +20,7 @@
     for (const node of document.querySelectorAll('[data-copyright-year]')) node.textContent = String(new Date().getFullYear());
     for (const button of document.querySelectorAll('[data-theme-choice]')) {
       button.addEventListener('click', () => {
-        apply(button.dataset.themeChoice);
+        apply(choice === button.dataset.themeChoice ? 'system' : button.dataset.themeChoice);
         try { localStorage.setItem(key, choice); } catch (_) {}
       });
     }
