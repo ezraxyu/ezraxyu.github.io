@@ -404,6 +404,7 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 
 /* Focus the academic homepage on the researcher; keep RIS detail on its own page. */
 .home-main .bio { max-width: none; width: 100%; }
+.home-main .contacts { margin-top: 0; margin-bottom: .65rem; }
 .ris-method-note {
   margin-top: 1.15rem; padding: .8rem 1rem;
   border-left: 2px solid var(--line); color: var(--muted);
