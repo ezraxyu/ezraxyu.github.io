@@ -753,13 +753,19 @@ function formatEmbeddedProvenance(doc) {
   provenance.className = 'meta-note meta-provenance';
   const time = create('time', date + ', ' + clock + ' UTC');
   time.dateTime = match[2];
-  provenance.append(create('strong', 'Last updated:'), ' ', time, create('br'), create('strong', 'Data sources:'), ' ', links[0].cloneNode(true), ' and ', links[1].cloneNode(true), '.');
+  provenance.append(create('strong', 'Last updated:'), ' ', time);
+  const sources = create('p');
+  sources.className = 'meta-note';
+  sources.append(create('strong', 'Data sources:'), ' ', links[0].cloneNode(true), ' and ', links[1].cloneNode(true), '.');
   const disclaimer = create('p');
   disclaimer.className = 'meta-note meta-disclaimer';
-  const siteLink = links[4].cloneNode(true);
-  siteLink.classList.add('meta-site-link');
-  disclaimer.append('This snapshot may not reflect the most current records from either source. Neither source endorses this resource. See ', links[2].cloneNode(true), ' and ', links[3].cloneNode(true), '. ', siteLink);
-  note.replaceWith(purpose, provenance, disclaimer);
+  disclaimer.append('This snapshot may not reflect the most current records from either source. Neither source endorses this resource. See ', links[2].cloneNode(true), ' and ', links[3].cloneNode(true), '.');
+  const footer = create('footer');
+  footer.className = 'meta-sources';
+  footer.setAttribute('aria-label', 'Data sources and notices');
+  footer.append(sources, disclaimer);
+  note.replaceWith(purpose, provenance);
+  doc.body.appendChild(footer);
 }
 
 function alignEmbeddedExplorer(root) {
@@ -789,6 +795,8 @@ function alignEmbeddedExplorer(root) {
         .meta-note { margin: 0; color: #4e5b54; }
         .meta-provenance { margin-top: .65rem; }
         .meta-disclaimer { margin-top: .65rem; font-size: .82rem; }
+        .meta-sources { border-top: 1px solid #cdd1c8; margin-top: 1rem; padding-top: .75rem; }
+        :root[data-site-appearance="dark"] .meta-sources { border-color: #53655c; }
         .meta-site-link { display: none; }
         :root { color-scheme: light; }
         body { background: #faf9f6; overflow-wrap: anywhere; }
