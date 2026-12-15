@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ezraxyu.github.io/sitemap.xml
