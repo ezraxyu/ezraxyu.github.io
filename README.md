@@ -11,7 +11,7 @@ Four static pages, one stylesheet and a local portrait. GitHub Pages serves the 
 | Typography, spacing, colours and responsive layouts | `assets/site.css` |
 | Portrait | `images/profile.jpg` |
 
-The publication page is the single citation source. Add a list item under its year, newest first. Link the title to the DOI, bold Yu X in the author list, and include the journal or book and publication details. Use peer-reviewed, published records.
+The publication page preserves manually curated citations and appends new DOI-matched public ORCID journal articles and book chapters. The weekly ORCID workflow uses anonymous public reads and Crossref metadata, skips incomplete or conflicting records, never deletes existing citations, and requests a GitHub Pages build. Existing citations remain manually editable. New records are publication-type and author-identity checked; Crossref metadata alone does not prove peer review. Manual dispatch is available for a sync test. Link the title to the DOI, bold Yu X in the author list, and include the journal or book and publication details. Use published scholarly records; maintain public ORCID works accurately.
 
 To preview privately, run `python -m http.server 4173 --bind 127.0.0.1` from the repository root and open `http://127.0.0.1:4173/`. Check all four navigation links, research anchors and a narrow mobile layout. The about and resume URLs redirect older bookmarks.
 
