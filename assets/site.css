@@ -403,7 +403,7 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 }
 
 /* Focus the academic homepage on the researcher; keep RIS detail on its own page. */
-.home-main .bio { max-width: 76ch; }
+.home-main .bio { max-width: none; width: 100%; }
 .ris-method-note {
   margin-top: 1.15rem; padding: .8rem 1rem;
   border-left: 2px solid var(--line); color: var(--muted);
@@ -477,5 +477,6 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 
 /* WD 1: quiet engagement and responsive shared footer. */
 .profile-note { margin-top: 1rem; color: var(--muted); max-width: 72ch; }
+.academic-profile-note { max-width: none; }
 footer { flex-wrap: wrap; }
 footer > span:last-child { overflow-wrap: anywhere; }
