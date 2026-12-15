@@ -754,8 +754,19 @@ function paginateEmbeddedExplorer(doc, frame) {
 function alignEmbeddedExplorer(root) {
   const frame = root.querySelector('.ris-explorer-frame');
   if (!frame) return;
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const syncAppearance = () => {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc?.documentElement) return;
+      const choice = document.documentElement.dataset.appearance;
+      doc.documentElement.dataset.siteAppearance =
+        choice === 'dark' || choice === 'light' ? choice : (systemTheme.matches ? 'dark' : 'light');
+    } catch { /* Standalone or unavailable frame. */ }
+  };
   const align = () => {
     try {
+      syncAppearance();
       const doc = frame.contentDocument;
       if (!doc?.querySelector('#ris-explorer-data') || doc.getElementById('ris-embedded-style')) return;
       const style = doc.createElement('style');
@@ -765,7 +776,32 @@ function alignEmbeddedExplorer(root) {
         header { border: 0; padding: 0; margin: 0 0 1rem; }
         header h1 { display: none; }
         .meta-note { margin: 0; color: #4e5b54; }
-        .controls { gap: .55rem; }
+        :root { color-scheme: light; }
+        body { background: #faf9f6; overflow-wrap: anywhere; }
+        a, a:visited { color: #315b47; text-underline-offset: .2em; }
+        .controls { gap: .55rem; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); }
+        .controls > *, .controls input, .controls select { min-width: 0; max-width: 100%; }
+        .controls input, .controls select { width: 100%; }
+        :root[data-site-appearance="dark"] { color-scheme: dark; background: #19231f; }
+        :root[data-site-appearance="dark"] body { background: #19231f; color: #f0eee7; }
+        :root[data-site-appearance="dark"] a, :root[data-site-appearance="dark"] a:visited,
+        :root[data-site-appearance="dark"] .card h2 a { color: #a9d0b7; }
+        :root[data-site-appearance="dark"] .meta-note, :root[data-site-appearance="dark"] label,
+        :root[data-site-appearance="dark"] .summary-bar, :root[data-site-appearance="dark"] .line,
+        :root[data-site-appearance="dark"] .empty { color: #becbc2; }
+        :root[data-site-appearance="dark"] input, :root[data-site-appearance="dark"] select,
+        :root[data-site-appearance="dark"] .card { background: #26332d; color: #f0eee7; border-color: #53655c; }
+        :root[data-site-appearance="dark"] input::placeholder { color: #becbc2; }
+        :root[data-site-appearance="dark"] button { background: #a9d0b7; color: #19231f; }
+        :root[data-site-appearance="dark"] button:hover { background: #c6e1d0; }
+        :root[data-site-appearance="dark"] button:disabled { opacity: .5; cursor: default; }
+        :root[data-site-appearance="dark"] .badge { background: #35443c; color: #e0e9e2; border-color: #53655c; }
+        :root[data-site-appearance="dark"] .badge-canonical { background: #254938; color: #bbebcd; border-color: #6b9b7e; }
+        :root[data-site-appearance="dark"] .badge-preliminary { background: #293f50; color: #c9e4f8; border-color: #7394ae; }
+        :root[data-site-appearance="dark"] .badge-uncertain { background: #50442b; color: #f3dfa1; border-color: #a99555; }
+        :root[data-site-appearance="dark"] .badge-stale, :root[data-site-appearance="dark"] .badge-revoked { background: #522f31; color: #ffd2d2; border-color: #b67c7c; }
+        :root[data-site-appearance="dark"] .empty, :root[data-site-appearance="dark"] header { border-color: #53655c; }
+        :root[data-site-appearance="dark"] :focus-visible { outline: 3px solid #a9d0b7; outline-offset: 3px; }
         .ris-explorer-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; margin: .75rem 0 1rem; }
         .ris-explorer-toolbar .summary-bar { margin: 0; }
         #ris-explorer-pager { display: flex; align-items: center; gap: .55rem; font-size: .84rem; }
@@ -781,6 +817,8 @@ function alignEmbeddedExplorer(root) {
     }
   };
   frame.addEventListener('load', align);
+  new MutationObserver(syncAppearance).observe(document.documentElement, { attributes: true, attributeFilter: ['data-appearance'] });
+  systemTheme.addEventListener('change', syncAppearance);
   align();
 }
 
