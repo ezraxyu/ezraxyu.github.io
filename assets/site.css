@@ -440,31 +440,34 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 }
 .research-progress-mini {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .25rem; padding: 0; margin-top: .85rem; list-style: none;
+  gap: 0; padding: 0; margin-top: 1rem; margin-bottom: .35rem; list-style: none;
 }
 .research-progress-mini li {
-  position: relative; display: grid; justify-items: center;
-  gap: .32rem; min-width: 0; font-size: .8rem; line-height: 1.4;
-  color: var(--muted); overflow-wrap: anywhere;
+  position: relative; display: grid; justify-items: center; align-content: start;
+  gap: .3rem; min-width: 0; text-align: center; line-height: 1.35;
 }
 .research-progress-mini li:not(:last-child)::after {
-  content: ""; position: absolute; top: 6px;
-  left: calc(50% + 6px); right: calc(-50% + 2px);
-  height: 1px; background: var(--line);
+  content: ""; position: absolute; top: 15px;
+  left: calc(50% + 16px); right: calc(-50% + 16px);
+  border-top: 1.5px solid #a0b0a5;
+}
+.research-progress-mini .progress-developing:not(:last-child)::after {
+  border-top-style: dashed;
 }
 .progress-dot {
-  display: block; width: 13px; height: 13px;
+  display: grid; place-items: center; width: 32px; height: 32px;
   border: 1.5px solid var(--accent); border-radius: 50%;
-  background: var(--paper);
+  background: var(--paper); color: var(--accent);
 }
-.progress-operational .progress-dot { background: var(--accent); }
-.progress-status-sr {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+.progress-operational .progress-dot { background: var(--accent); color: var(--paper); }
+.progress-dot svg { width: 19px; height: 19px; }
+.progress-developing .progress-dot::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
 }
-.research-progress-topic > .research-progress-key {
-  margin-top: .35rem; font-size: .78rem; color: var(--muted); line-height: 1.5;
+.progress-label {
+  font-size: .85rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere;
 }
+.progress-status { font-size: .75rem; color: var(--muted); }
 @media (max-width: 700px) {
   .research-progress-grid { grid-template-columns: minmax(0, 1fr); }
   .research-progress-topic + .research-progress-topic {
