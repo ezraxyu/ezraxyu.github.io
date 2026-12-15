@@ -264,22 +264,9 @@ async function initHomepage(root) {
 }
 
 function buildArchiveListItem(issue, base) {
-  const href = resolveIssueHref(base, issue);
-  const displayDate = formatDisplayDate(issue);
-
-  const head = el('div', { className: 'digest-entry-head' }, [
-    el('time', { className: 'when', datetime: issue.date || '', text: displayDate }),
-    el('span', { className: 'when', text: `\u00b7 ${formatIssueLabel(issue)}` }),
+  return el('li', {}, [
+    el('a', { className: 'work-title', href: resolveIssueHref(base, issue), text: formatDisplayDate(issue) }),
   ]);
-
-  const title = el('a', { className: 'work-title', href, text: issue.title });
-  const summary = el('p', { className: 'digest-summary', text: issue.overview });
-  const themes = buildThemesLine(issue.themes);
-  const actions = el('div', { className: 'digest-actions' }, [
-    el('a', { className: 'digest-primary-link', href, text: 'Read Digest' }),
-  ]);
-
-  return el('li', {}, [head, title, summary, themes, actions]);
 }
 
 async function initArchive(root) {
@@ -312,18 +299,14 @@ async function initArchive(root) {
 
       for (const [year, yearIssues] of byYear.entries()) {
         const headingId = `year-${year}`;
-        const countText = yearIssues.length === 1 ? '1 issue' : `${yearIssues.length} issues`;
         const list = el(
           'ol',
           { className: 'digest-list' },
           yearIssues.map((issue) => buildArchiveListItem(issue, base)),
         );
         nodes.push(
-          el('section', { className: 'block', 'aria-labelledby': headingId }, [
-            el('h2', { id: headingId, className: 'year' }, [
-              document.createTextNode(year),
-              el('span', { className: 'digest-year-count', text: countText }),
-            ]),
+          el('section', { className: 'block digest-archive-year', 'aria-labelledby': headingId }, [
+            el('h3', { id: headingId, className: 'year', text: year }),
             el('div', {}, [list]),
           ]),
         );
