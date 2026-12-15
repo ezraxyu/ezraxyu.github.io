@@ -751,6 +751,34 @@ function paginateEmbeddedExplorer(doc, frame) {
 
 /* The public catalogue is regenerated weekly. Apply embedding-only spacing
  * from the site shell, not to the generated catalogue or its standalone view. */
+/* Bridge the existing snapshot's legacy header until the authoritative
+ * RIS renderer emits the new provenance paragraphs. Preserve source links. */
+function formatEmbeddedProvenance(doc) {
+  const note = doc.querySelector('header .meta-note');
+  if (!note || doc.querySelector('.meta-provenance')) return;
+  const match = note.textContent.match(/^(.*?) Snapshot: ([^ ]+)\. Sources: /);
+  const links = Array.from(note.querySelectorAll('a'));
+  if (!match || links.length !== 5 || links[4].textContent !== 'Academic website') return;
+  const stamp = new Date(match[2]);
+  if (!Number.isFinite(stamp.getTime())) return;
+  const date = new Intl.DateTimeFormat('en-US', {month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC'}).format(stamp);
+  const clock = stamp.toISOString().slice(11, 16);
+  const create = (tag, text) => { const node = doc.createElement(tag); if (text) node.textContent = text; return node; };
+  const purpose = create('p', match[1]);
+  purpose.className = 'meta-note';
+  const provenance = create('p');
+  provenance.className = 'meta-note meta-provenance';
+  const time = create('time', date + ', ' + clock + ' UTC');
+  time.dateTime = match[2];
+  provenance.append(create('strong', 'Last updated:'), ' ', time, create('br'), create('strong', 'Data sources:'), ' ', links[0].cloneNode(true), ' and ', links[1].cloneNode(true), '.');
+  const disclaimer = create('p');
+  disclaimer.className = 'meta-note meta-disclaimer';
+  const siteLink = links[4].cloneNode(true);
+  siteLink.classList.add('meta-site-link');
+  disclaimer.append('This snapshot may not reflect the most current records from either source. Neither source endorses this resource. See ', links[2].cloneNode(true), ' and ', links[3].cloneNode(true), '. ', siteLink);
+  note.replaceWith(purpose, provenance, disclaimer);
+}
+
 function alignEmbeddedExplorer(root) {
   const frame = root.querySelector('.ris-explorer-frame');
   if (!frame) return;
@@ -776,6 +804,9 @@ function alignEmbeddedExplorer(root) {
         header { border: 0; padding: 0; margin: 0 0 1rem; }
         header h1 { display: none; }
         .meta-note { margin: 0; color: #4e5b54; }
+        .meta-provenance { margin-top: .65rem; }
+        .meta-disclaimer { margin-top: .65rem; font-size: .82rem; }
+        .meta-site-link { display: none; }
         :root { color-scheme: light; }
         body { background: #faf9f6; overflow-wrap: anywhere; }
         a, a:visited { color: #315b47; text-underline-offset: .2em; }
@@ -813,6 +844,12 @@ function alignEmbeddedExplorer(root) {
         @media (max-width: 850px) { .controls { grid-template-columns: 1fr; } }
       `;
       doc.head.appendChild(style);
+      formatEmbeddedProvenance(doc);
+      const siteLink = doc.querySelector('.meta-site-link');
+      if (siteLink) {
+        const trailing = siteLink.nextSibling;
+        if (trailing?.nodeType === 3 && trailing.textContent.trim() === '.') trailing.remove();
+      }
       paginateEmbeddedExplorer(doc, frame);
     } catch {
       // Preserve the standalone catalogue layout if embedding is unavailable.
