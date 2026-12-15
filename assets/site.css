@@ -532,3 +532,8 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 [data-digest-view="archive"] .digest-archive-year .digest-list li { margin: 0; padding: 0; border: 0; }
 [data-digest-view="archive"] .digest-archive-year .work-title { display: inline-block; padding-block: .22rem; font-size: 1rem; }
 .ris-digest-section > .digest-archive-note { margin-top: .85rem; font-size: .85rem; font-style: italic; }
+
+/* Homepage links: retain accent color and reveal underlines on interaction. */
+.home-main .bio a, .home-main .themes a { text-decoration: none; }
+.home-main .bio a:hover, .home-main .bio a:focus-visible,
+.home-main .themes a:hover, .home-main .themes a:focus-visible { text-decoration: underline; }
