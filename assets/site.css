@@ -537,3 +537,15 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .home-main .bio a, .home-main .themes a { text-decoration: none; }
 .home-main .bio a:hover, .home-main .bio a:focus-visible,
 .home-main .themes a:hover, .home-main .themes a:focus-visible { text-decoration: underline; }
+
+/* Main navigation already identifies these pages. Keep the semantic heading
+   for assistive technology without duplicating it visually. */
+.inner-main .page-heading-accessible { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.inner-main { margin-top: clamp(24px, 3.5vw, 40px); }
+.inner-main > .lede, .inner-main > .academic-profile-note { font: 1.0625rem/1.68 var(--sans); color: var(--muted); margin-top: 0; }
+/* Academic profile: a shared body typeface for all credentials and citations;
+   serif remains reserved for primary section headings. */
+.academic-main .citations .work-title { font: 600 1.0625rem/1.5 var(--sans); }
+.academic-main .citations .authors, .academic-main .citations .venue,
+.academic-main .entries .when { font-family: var(--sans); font-size: .98rem; line-height: 1.55; }
+.academic-main section[id^="year-"] h3, .academic-main section[aria-labelledby^="year-"] h3 { font: 600 1rem/1.55 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
