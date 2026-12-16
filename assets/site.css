@@ -545,7 +545,10 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .inner-main > .lede, .inner-main > .academic-profile-note { font: 1.0625rem/1.68 var(--sans); color: var(--muted); margin-top: 0; }
 /* Academic profile: a shared body typeface for all credentials and citations;
    serif remains reserved for primary section headings. */
-.academic-main .citations .work-title { font: 600 1.0625rem/1.5 var(--sans); }
+.academic-main .citations .work-title { font: 500 1.0625rem/1.5 var(--sans); text-decoration: none; }
+.academic-main .citations .work-title:hover, .academic-main .citations .work-title:focus-visible { text-decoration: underline; }
+.academic-main section[aria-labelledby^="year-"] { border-top: 0; padding-top: 0; margin-top: 1.35rem; }
+@media (forced-colors: active) { .academic-main .citations .work-title { text-decoration: underline; } }
 .academic-main .citations .authors, .academic-main .citations .venue,
 .academic-main .entries .when { font-family: var(--sans); font-size: .98rem; line-height: 1.55; }
 .academic-main section[id^="year-"] h3, .academic-main section[aria-labelledby^="year-"] h3 { font: 600 1rem/1.55 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
