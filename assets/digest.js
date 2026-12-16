@@ -820,11 +820,11 @@ function alignEmbeddedExplorer(root) {
         :root { color-scheme: light; }
         body { background: #faf9f6; overflow-wrap: anywhere; }
         a, a:visited { color: #315b47; text-underline-offset: .2em; }
-        .controls { gap: .55rem; align-items: end; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto; }
+        .controls { gap: .55rem; align-items: end; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; }
         .controls > *, .controls input, .controls select { min-width: 0; max-width: 100%; }
         .controls input, .controls select { width: 100%; height: 40px; }
         .controls #clear { width: auto; min-width: 0; height: 40px; justify-self: end; align-self: end; padding: 0 .85rem; white-space: nowrap; }
-        .controls label[hidden] { display: none !important; }
+        .controls label[hidden], #public-bibliographic[hidden] { display: none !important; }
         :root[data-site-appearance="dark"] { color-scheme: dark; background: #19231f; }
         :root[data-site-appearance="dark"] body { background: #19231f; color: #f0eee7; }
         :root[data-site-appearance="dark"] a, :root[data-site-appearance="dark"] a:visited,
@@ -858,10 +858,22 @@ function alignEmbeddedExplorer(root) {
       `;
       doc.head.appendChild(style);
       // Keep the embedded search compact; retain the full catalogue's filter implementation.
-      for (const id of ['indexed-author', 'year-start', 'year-end']) {
+      for (const id of ['journal', 'indexed-author', 'year-start', 'year-end']) {
         const field = doc.getElementById(id);
         const label = field?.closest('label');
         if (label) label.hidden = true;
+      }
+      // New snapshots group bibliographic filters in a disclosure. Reuse the
+      // existing year control and its event handlers in the main search row.
+      const yearLabel = doc.getElementById('year')?.closest('label');
+      const reset = doc.getElementById('clear');
+      const controls = reset?.closest('.controls');
+      const bibliographic = doc.getElementById('public-bibliographic');
+      if (yearLabel && controls && reset.parentElement === controls) {
+        controls.insertBefore(yearLabel, reset);
+      }
+      if (bibliographic && !Array.from(bibliographic.querySelectorAll('label')).some(label => !label.hidden)) {
+        bibliographic.hidden = true;
       }
       formatEmbeddedProvenance(doc);
       const siteLink = doc.querySelector('.meta-site-link');
