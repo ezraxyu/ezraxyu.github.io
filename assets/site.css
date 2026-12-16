@@ -650,9 +650,10 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .ris-nav[data-current] summary, .ris-nav summary:hover { color: var(--accent); text-decoration: none; }
 .ris-nav[data-current] summary { font-weight: 600; }
 .ris-nav summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-.ris-nav-menu { position: absolute; z-index: 10; right: 0; top: 100%; min-width: 15rem; padding: .25rem .85rem; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+.ris-nav-menu { position: absolute; z-index: 10; right: 0; top: 100%; width: max-content; max-width: calc(100vw - 2rem); padding: .15rem .65rem; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
 .ris-nav:not([open]) .ris-nav-menu { display: none; }
-.mast nav .ris-nav-menu a { display: flex; justify-content: flex-end; text-align: right; min-height: 44px; white-space: normal; }
+.mast nav .ris-nav-menu a { display: flex; justify-content: flex-end; text-align: right; min-height: 36px; white-space: normal; }
+@media (pointer: coarse) { .mast nav .ris-nav-menu a { min-height: 44px; } }
 .ris-nav-menu a[aria-current="location"] { color: var(--accent); font-weight: 600; }
 .ris-explorer-page .ris-explorer-section { border: 0; padding-top: 0; margin-top: 1rem; }
 .ris-main[data-digest-view="archive"] > .ris-digest-section { margin-top: 1rem; }
