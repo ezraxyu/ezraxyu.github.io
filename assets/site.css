@@ -425,8 +425,8 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
 
 /* Compact homepage research activity overview. */
 .research-progress-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem clamp(1.75rem, 5vw, 3rem);
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
   align-items: start;
 }
 .research-progress-topic { min-width: 0; }
@@ -435,7 +435,7 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
   color: var(--accent);
 }
 .research-progress-topic h3 {
-  font: 600 1.12rem/1.4 var(--sans); margin-bottom: .45rem;
+  font: 600 1.06rem/1.45 var(--sans); margin-bottom: .15rem;
 }
 .research-progress-topic > p { font-size: .98rem; line-height: 1.65; }
 .research-progress-link {
@@ -619,7 +619,7 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 
 /* Formal academic hierarchy: shared inset and chronological columns. */
 @media screen {
-  .research-main, .academic-main, .ris-about-main, .feedback-main { --academic-inset: 1.25rem; --academic-year: 4rem; --academic-gap: 1rem; }
+  .home-main, .research-main, .academic-main, .ris-about-main, .feedback-main { --academic-inset: 1.25rem; --academic-year: 4rem; --academic-gap: 1rem; }
   .research-main > .block > div, .ris-about-main > .ris-feedback > div, .feedback-main > .block > div { margin-inline-start: var(--academic-inset); }
   .academic-main > .block,
   .academic-main > section[aria-labelledby="publications"] > div.block { display: block; }
@@ -635,7 +635,7 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
   .academic-main section[aria-labelledby^="year-"] > div { min-width: 0; }
 }
 @media screen and (max-width: 600px) {
-  .research-main, .academic-main, .ris-about-main, .feedback-main { --academic-inset: .65rem; --academic-year: 3rem; --academic-gap: .65rem; }
+  .home-main, .research-main, .academic-main, .ris-about-main, .feedback-main { --academic-inset: .65rem; --academic-year: 3rem; --academic-gap: .65rem; }
 }
 @media screen and (max-width: 380px) {
   .academic-main .entries li,
@@ -695,4 +695,15 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .feedback-main > .lede { font: 1.0625rem/1.68 var(--sans); color: var(--muted); margin-top: 0; }
 @media screen {
   .ris-about-main > .ris-method-note > p, .ris-about-main .ris-dedicated-roadmap > .ris-timeline { margin-inline-start: var(--academic-inset); }
+}
+
+/* Homepage uses the same reading hierarchy as the academic sections. */
+.home-main .research-in-progress > h2 { margin-bottom: .8rem; }
+.home-main .research-progress-topic > p { font: .98rem/1.6 var(--sans); }
+.home-main .research-progress-mini { max-width: 27.5rem; margin-inline: 0; }
+@media screen {
+  .home-main .research-progress-grid { margin-inline-start: var(--academic-inset); }
+}
+@media (max-width: 700px) {
+  .home-main .research-progress-topic + .research-progress-topic { padding-top: 0; }
 }
