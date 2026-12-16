@@ -530,7 +530,9 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 [data-digest-view="archive"] .digest-archive-year h3 { font: 1.25rem/1.35 var(--serif); margin: 0 0 .35rem; }
 [data-digest-view="archive"] .digest-archive-year .digest-list { margin: 0; }
 [data-digest-view="archive"] .digest-archive-year .digest-list li { margin: 0; padding: 0; border: 0; }
-[data-digest-view="archive"] .digest-archive-year .work-title { display: inline-block; padding-block: .22rem; font-size: 1rem; }
+[data-digest-view="archive"] .digest-archive-year .work-title { display: inline-block; padding-block: .22rem; font-size: 1rem; text-decoration: none; }
+[data-digest-view="archive"] .digest-archive-year .work-title:hover, [data-digest-view="archive"] .digest-archive-year .work-title:focus-visible { text-decoration: underline; }
+@media (forced-colors: active) { [data-digest-view="archive"] .digest-archive-year .work-title { text-decoration: underline; } }
 .ris-digest-section > .digest-archive-note { margin-top: .85rem; font-size: .85rem; font-style: italic; }
 
 /* Homepage links: retain accent color and reveal underlines on interaction. */
