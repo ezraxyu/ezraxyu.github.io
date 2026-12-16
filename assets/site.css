@@ -609,10 +609,9 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
   .ris-main > .ris-feedback { margin-top: 2rem; }
 }
 
-/* Research: a single reading column with understated, familiar visual anchors. */
+/* Research: formal, single-column academic layout. */
 .research-main > .block { display: block; margin-top: 1.85rem; }
 .research-main > .block > h2 { max-width: none; margin-bottom: .8rem; }
-.research-main .topic { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: .85rem; align-items: start; }
 .research-main .topic + .topic { margin-top: 1rem; }
 .research-main .topic h3 { font: 600 1.06rem/1.45 var(--sans); margin-bottom: .15rem; }
 .research-main .topic p { font: .98rem/1.6 var(--sans); max-width: none; color: var(--muted); }
