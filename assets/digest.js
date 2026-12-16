@@ -869,7 +869,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (view === 'home') {
     initHomepage(viewRoot);
   } else if (view === 'archive') {
+    const legacy = {'#literature-explorer': '/digest/explorer/', '#explorer-heading': '/digest/explorer/', '#methodological-note': '/digest/about/#methodological-note', '#ris-roadmap-title': '/digest/about/#ris-roadmap-title', '#feedback-contributions': '/digest/about/#feedback-contributions'};
+    if (Object.prototype.hasOwnProperty.call(legacy, window.location.hash)) { window.location.replace(legacy[window.location.hash]); return; }
     initArchive(viewRoot);
+  } else if (view === 'explorer') {
     alignEmbeddedExplorer(viewRoot);
   } else if (view === 'issue') {
     initProductionIssue(viewRoot);

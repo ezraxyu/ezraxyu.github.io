@@ -641,3 +641,19 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
   .academic-main .entries li,
   .academic-main section[aria-labelledby^="year-"] { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Three focused RIS pages; native disclosure works without scripting. */
+.ris-nav { position: relative; min-width: 0; }
+.ris-nav summary { display: flex; align-items: center; gap: .38rem; min-height: 44px; color: var(--muted); font-size: .95rem; cursor: pointer; list-style: none; white-space: nowrap; }
+.ris-nav summary::-webkit-details-marker { display: none; }
+.ris-nav-chevron { width: .42rem; height: .42rem; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); margin-top: -.2rem; }
+.ris-nav[data-current] summary, .ris-nav summary:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .42em; text-decoration-thickness: 2px; }
+.ris-nav[data-current] summary { font-weight: 600; }
+.ris-nav summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.ris-nav-menu { position: absolute; z-index: 10; right: 0; top: 100%; min-width: 15rem; padding: .25rem .85rem; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+.ris-nav:not([open]) .ris-nav-menu { display: none; }
+.mast nav .ris-nav-menu a { display: flex; min-height: 44px; white-space: normal; }
+.ris-nav-menu a[aria-current="location"] { color: var(--accent); font-weight: 600; }
+.ris-explorer-page .ris-explorer-section { border: 0; padding-top: 0; margin-top: 1rem; }
+.ris-main[data-digest-view="archive"] > .ris-digest-section { margin-top: 1rem; }
+@media (max-width: 700px) { .ris-nav[open] { flex-basis: 100%; } .ris-nav-menu { position: static; width: fit-content; max-width: 100%; min-width: 0; } }
