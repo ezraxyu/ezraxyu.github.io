@@ -412,12 +412,12 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
   margin-top: 1.15rem; padding: .8rem 1rem;
   border-left: 2px solid var(--line); color: var(--muted);
 }
-.ris-method-note h2 { font: 600 1rem/1.4 var(--sans); margin-bottom: .35rem; color: var(--ink); }
+.ris-method-note h2 { margin-bottom: .8rem; color: var(--ink); }
 .ris-method-note p { font-size: .95rem; line-height: 1.65; }
 .ris-dedicated-roadmap {
   margin-top: 2.1rem; padding-top: 1.4rem; border-top: 1px solid var(--line);
 }
-.ris-dedicated-roadmap > h2 { font: 1.65rem/1.3 var(--serif); letter-spacing: -.025em; }
+.ris-dedicated-roadmap > h2 { margin-bottom: .8rem; }
 .ris-dedicated-roadmap .ris-stage h3 { margin: 0; font: 600 1rem/1.4 var(--sans); }
 .ris-dedicated-roadmap .ris-timeline { max-width: 76ch; }
 .ris-dedicated-roadmap .ris-stage { padding-bottom: .85rem; }
@@ -610,8 +610,8 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 }
 
 /* Research: formal, single-column academic layout. */
-.research-main > .block { display: block; margin-top: 1.85rem; }
-.research-main > .block > h2 { max-width: none; margin-bottom: .8rem; }
+.research-main > .block, .ris-about-main > .ris-feedback, .feedback-main > .block { display: block; margin-top: 1.85rem; }
+.research-main > .block > h2, .ris-about-main > .ris-feedback > h2, .feedback-main > .block > h2 { max-width: none; margin-bottom: .8rem; }
 .research-main .topic + .topic { margin-top: 1rem; }
 .research-main .topic h3 { font: 600 1.06rem/1.45 var(--sans); margin-bottom: .15rem; }
 .research-main .topic p { font: .98rem/1.6 var(--sans); max-width: none; color: var(--muted); }
@@ -619,8 +619,8 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 
 /* Formal academic hierarchy: shared inset and chronological columns. */
 @media screen {
-  .research-main, .academic-main { --academic-inset: 1.25rem; --academic-year: 4rem; --academic-gap: 1rem; }
-  .research-main > .block > div { margin-inline-start: var(--academic-inset); }
+  .research-main, .academic-main, .ris-about-main, .feedback-main { --academic-inset: 1.25rem; --academic-year: 4rem; --academic-gap: 1rem; }
+  .research-main > .block > div, .ris-about-main > .ris-feedback > div, .feedback-main > .block > div { margin-inline-start: var(--academic-inset); }
   .academic-main > .block,
   .academic-main > section[aria-labelledby="publications"] > div.block { display: block; }
   .academic-main .block > h2 { max-width: none; margin-bottom: .8rem; }
@@ -635,7 +635,7 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
   .academic-main section[aria-labelledby^="year-"] > div { min-width: 0; }
 }
 @media screen and (max-width: 600px) {
-  .research-main, .academic-main { --academic-inset: .65rem; --academic-year: 3rem; --academic-gap: .65rem; }
+  .research-main, .academic-main, .ris-about-main, .feedback-main { --academic-inset: .65rem; --academic-year: 3rem; --academic-gap: .65rem; }
 }
 @media screen and (max-width: 380px) {
   .academic-main .entries li,
@@ -684,3 +684,15 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .mast nav a:hover { text-decoration: none; color: var(--accent); }
 .inner-main.ris-main > h1 { font: normal clamp(1.65rem, 3.2vw, 2.1rem)/1.28 var(--serif); letter-spacing: -.025em; margin-bottom: .65rem; text-align: left; }
 .ris-about-main > .lede { text-align: left; }
+
+/* Consistent section rhythm on the RIS information and feedback pages. */
+.ris-about-main > .ris-method-note { margin-top: 1.85rem; padding: 0; border-left: 0; }
+.ris-about-main > .ris-method-note p { font: inherit; color: var(--ink); }
+.ris-about-main > .ris-dedicated-roadmap { margin-top: 1.85rem; }
+.ris-about-main .ris-dedicated-roadmap .ris-stage h3 { font: 600 1.06rem/1.45 var(--sans); }
+.ris-about-main .ris-dedicated-roadmap .ris-stage p { font: .98rem/1.6 var(--sans); }
+.feedback-main > h1 { font: normal clamp(1.65rem, 3.2vw, 2.1rem)/1.28 var(--serif); letter-spacing: -.025em; margin-bottom: .65rem; text-align: left; }
+.feedback-main > .lede { font: 1.0625rem/1.68 var(--sans); color: var(--muted); margin-top: 0; }
+@media screen {
+  .ris-about-main > .ris-method-note > p, .ris-about-main .ris-dedicated-roadmap > .ris-timeline { margin-inline-start: var(--academic-inset); }
+}
