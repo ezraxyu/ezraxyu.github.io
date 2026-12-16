@@ -557,7 +557,6 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .research-question { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: .85rem; align-items: start; padding-block: .8rem; }
 .research-question:first-child { padding-top: 0; }
 .research-question:last-child { padding-bottom: 0; }
-.research-question + .research-question { border-top: 1px solid var(--line); }
 .research-question-icon { width: 22px; height: 22px; margin-top: .1rem; color: var(--accent); }
 .research-question h3 { font: 600 1.06rem/1.45 var(--sans); margin-bottom: .15rem; }
 .research-question p { font: .98rem/1.6 var(--sans); color: var(--muted); }
