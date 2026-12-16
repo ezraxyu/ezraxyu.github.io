@@ -17,6 +17,10 @@
   }
   function initialize() {
     apply(choice);
+    for (const menu of document.querySelectorAll('.ris-nav')) {
+      document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false; });
+      menu.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); event.preventDefault(); } });
+    }
     for (const node of document.querySelectorAll('[data-copyright-year]')) node.textContent = String(new Date().getFullYear());
     for (const button of document.querySelectorAll('[data-theme-choice]')) {
       button.addEventListener('click', () => {
