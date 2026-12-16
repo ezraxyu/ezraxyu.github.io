@@ -591,7 +591,7 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 /* Editorial page rhythm: use headings and whitespace for content groups.
    Keep functional Explorer boundaries, timeline connectors, controls, and article navigation. */
 .academic-main > .block,
-.academic-main > section[aria-labelledby="publications"] > .block,
+.academic-main > section[aria-labelledby="publications"] > div.block,
 .research-main > .block,
 .feedback-main > .block,
 .ris-main > .ris-digest-section,
@@ -599,7 +599,7 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .ris-main > .ris-feedback { border-top: 0; padding-top: 0; margin-top: 2.4rem; }
 @media (max-width: 700px) {
   .academic-main > .block,
-  .academic-main > section[aria-labelledby="publications"] > .block,
+  .academic-main > section[aria-labelledby="publications"] > div.block,
   .research-main > .block,
   .feedback-main > .block,
   .ris-main > .ris-digest-section,
