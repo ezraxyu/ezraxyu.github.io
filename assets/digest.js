@@ -264,9 +264,28 @@ async function initHomepage(root) {
 }
 
 function buildArchiveListItem(issue, base) {
-  return el('li', {}, [
-    el('a', { className: 'work-title', href: resolveIssueHref(base, issue), text: formatDisplayDate(issue) }),
+  const counts = issue.nativeEntry ? issue.overview : null;
+  const row = el('li', { className: 'digest-archive-entry' }, [
+    el('div', { className: 'digest-archive-entry-header' }, [
+      el('a', { className: 'work-title', href: resolveIssueHref(base, issue), text: formatDisplayDate(issue) }),
+      counts ? el('span', { className: 'digest-archive-counts', text: counts }) : null,
+    ]),
   ]);
+  const showThemes = (themes) => {
+    if (!Array.isArray(themes) || !themes.length ||
+        themes.some(theme => typeof theme !== 'string' || !theme.trim())) return;
+    row.append(el('p', { className: 'digest-archive-themes', text: themes.join(' · ') }));
+  };
+  if (issue.nativeEntry) {
+    // Reuse the published issue adapter: display headings only after the
+    // issue matches its public index. No AI-generated summaries or private data.
+    fetchJson(`${base}/${issue.dataPath}`)
+      .then(raw => showThemes(adaptNativeIssue(raw, issue).themes))
+      .catch(() => { /* Keep the verified index counts and issue link. */ });
+  } else {
+    showThemes(issue.themes);
+  }
+  return row;
 }
 
 async function initArchive(root) {
