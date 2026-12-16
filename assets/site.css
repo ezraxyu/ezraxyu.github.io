@@ -576,3 +576,8 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 @media (max-width: 700px) { .home-main .hero { grid-template-columns: minmax(0, 1fr) 112px; column-gap: 1rem; } .home-main .portrait { width: 112px; } }
 @media (max-width: 480px) { .home-main .hero { grid-template-columns: minmax(0, 1fr) 84px; column-gap: .75rem; } .home-main .portrait { width: 84px; } .home-main .identity .contacts { gap: 0 .75rem; } }
 @media (forced-colors: active) { .home-main .research-identity a, .home-main .contacts a, .home-main .bio a { text-decoration: underline; } .progress-dot { forced-color-adjust: auto; } }
+
+/* Homepage footer: quiet utility links with accessible interaction cues. */
+.home-footer .footer-details a { text-decoration: none; }
+.home-footer .footer-details a:hover, .home-footer .footer-details a:focus-visible { text-decoration: underline; }
+@media (forced-colors: active) { .home-footer .footer-details a { text-decoration: underline; } }
