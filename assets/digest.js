@@ -801,9 +801,10 @@ function alignEmbeddedExplorer(root) {
         :root { color-scheme: light; }
         body { background: #faf9f6; overflow-wrap: anywhere; }
         a, a:visited { color: #315b47; text-underline-offset: .2em; }
-        .controls { gap: .55rem; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); }
+        .controls { gap: .55rem; align-items: end; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto; }
         .controls > *, .controls input, .controls select { min-width: 0; max-width: 100%; }
-        .controls input, .controls select { width: 100%; }
+        .controls input, .controls select { width: 100%; height: 40px; }
+        .controls #clear { width: auto; min-width: 0; height: 40px; justify-self: end; align-self: end; padding: 0 .85rem; white-space: nowrap; }
         .controls label[hidden] { display: none !important; }
         :root[data-site-appearance="dark"] { color-scheme: dark; background: #19231f; }
         :root[data-site-appearance="dark"] body { background: #19231f; color: #f0eee7; }
@@ -833,7 +834,8 @@ function alignEmbeddedExplorer(root) {
         #ris-explorer-pager[hidden], .card[hidden] { display: none; }
         /* Keep advanced result-set facets on the standalone catalogue only. */
         #public-facets { display: none !important; }
-        @media (max-width: 850px) { .controls { grid-template-columns: 1fr; } }
+        @media (max-width: 680px) { .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 380px) { .controls { grid-template-columns: 1fr; } }
       `;
       doc.head.appendChild(style);
       // Keep the embedded search compact; retain the full catalogue's filter implementation.
