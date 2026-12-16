@@ -616,3 +616,28 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .research-main .topic h3 { font: 600 1.06rem/1.45 var(--sans); margin-bottom: .15rem; }
 .research-main .topic p { font: .98rem/1.6 var(--sans); max-width: none; color: var(--muted); }
 .research-main > .block[aria-labelledby="scientific-exchange"] p { max-width: none; }
+
+/* Formal academic hierarchy: shared inset and chronological columns. */
+@media screen {
+  .research-main, .academic-main { --academic-inset: 1.25rem; --academic-year: 4rem; --academic-gap: 1rem; }
+  .research-main > .block > div { margin-inline-start: var(--academic-inset); }
+  .academic-main > .block,
+  .academic-main > section[aria-labelledby="publications"] > div.block { display: block; }
+  .academic-main .block > h2 { max-width: none; margin-bottom: .8rem; }
+  .academic-main > .block > div,
+  .academic-main > section[aria-labelledby="publications"] > div.block > div,
+  .academic-main section[aria-labelledby^="year-"] { margin-inline-start: var(--academic-inset); }
+  .academic-main .entries li,
+  .academic-main section[aria-labelledby^="year-"] { display: grid; grid-template-columns: var(--academic-year) minmax(0, 1fr); gap: .35rem var(--academic-gap); align-items: start; }
+  .academic-main .entries .when,
+  .academic-main section[aria-labelledby^="year-"] h3 { font: 600 .98rem/1.55 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); }
+  .academic-main .entries li + li { margin-top: .65rem; }
+  .academic-main section[aria-labelledby^="year-"] > div { min-width: 0; }
+}
+@media screen and (max-width: 600px) {
+  .research-main, .academic-main { --academic-inset: .65rem; --academic-year: 3rem; --academic-gap: .65rem; }
+}
+@media screen and (max-width: 380px) {
+  .academic-main .entries li,
+  .academic-main section[aria-labelledby^="year-"] { grid-template-columns: minmax(0, 1fr); }
+}
