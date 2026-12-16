@@ -689,11 +689,11 @@ async function initProductionIssue(root) {
   }
 }
 
-function paginateEmbeddedExplorer(doc, frame) {
+function paginateEmbeddedExplorer(doc) {
   const results = doc.getElementById('results');
   const count = doc.getElementById('count');
   const data = doc.getElementById('ris-explorer-data');
-  if (!results || !count || !data || doc.getElementById('ris-explorer-pager')) return;
+  if (!results || !count || !data || doc.getElementById('public-pages') || doc.getElementById('ris-explorer-pager')) return;
   const total = JSON.parse(data.textContent).records.length;
   const pageSize = 5;
   let page = 0;
@@ -736,8 +736,10 @@ function paginateEmbeddedExplorer(doc, frame) {
   new doc.defaultView.MutationObserver(() => { page = 0; update(); })
     .observe(results, {childList: true});
   update();
+}
 
-  // Avoid a second scrolling area; fit the embedded view to its visible results.
+function fitEmbeddedExplorer(doc, frame) {
+  // Fit the one visible result page, regardless of which pager owns it.
   if (doc.defaultView.ResizeObserver) {
     const resize = () => {
       const height = Math.ceil(doc.body.getBoundingClientRect().height) + 2;
@@ -820,16 +822,21 @@ function alignEmbeddedExplorer(root) {
         :root { color-scheme: light; }
         body { background: #faf9f6; overflow-wrap: anywhere; }
         a, a:visited { color: #315b47; text-underline-offset: .2em; }
-        .controls { gap: .55rem; align-items: end; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; }
+        .controls { gap: .55rem; align-items: end; }
+        .controls-public { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+        .controls-secondary { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+        #public-bibliographic { margin: .4rem 0 1rem; }
+        #public-bibliographic summary { cursor: pointer; min-height: 28px; }
+        :focus-visible { outline: 2px solid #315b47; outline-offset: 3px; }
         .controls > *, .controls input, .controls select { min-width: 0; max-width: 100%; }
         .controls input, .controls select { width: 100%; height: 40px; }
         .controls #clear { width: auto; min-width: 0; height: 40px; justify-self: end; align-self: end; padding: 0 .85rem; white-space: nowrap; }
-        .controls label[hidden], #public-bibliographic[hidden] { display: none !important; }
         :root[data-site-appearance="dark"] { color-scheme: dark; background: #19231f; }
         :root[data-site-appearance="dark"] body { background: #19231f; color: #f0eee7; }
         :root[data-site-appearance="dark"] a, :root[data-site-appearance="dark"] a:visited,
         :root[data-site-appearance="dark"] .card h2 a { color: #a9d0b7; }
-        :root[data-site-appearance="dark"] .meta-note, :root[data-site-appearance="dark"] label,
+        :root[data-site-appearance="dark"] .meta-note, :root[data-site-appearance="dark"] .bibliographic,
+        :root[data-site-appearance="dark"] label,
         :root[data-site-appearance="dark"] .summary-bar, :root[data-site-appearance="dark"] .line,
         :root[data-site-appearance="dark"] .empty { color: #becbc2; }
         :root[data-site-appearance="dark"] input, :root[data-site-appearance="dark"] select,
@@ -847,41 +854,40 @@ function alignEmbeddedExplorer(root) {
         :root[data-site-appearance="dark"] :focus-visible { outline: 3px solid #a9d0b7; outline-offset: 3px; }
         .ris-explorer-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; margin: .75rem 0 1rem; }
         .ris-explorer-toolbar .summary-bar { margin: 0; }
-        #ris-explorer-pager { display: flex; align-items: center; gap: .55rem; font-size: .84rem; }
-        #ris-explorer-pager button { padding: .35rem .65rem; min-height: 36px; }
-        #ris-explorer-pager button:disabled { opacity: .5; cursor: default; }
-        #ris-explorer-pager[hidden], .card[hidden] { display: none; }
+        #public-pages, #ris-explorer-pager { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; font-size: .84rem; }
+        #public-pages button, #ris-explorer-pager button { padding: .35rem .65rem; min-height: 36px; }
+        #public-pages button:disabled, #ris-explorer-pager button:disabled { opacity: .5; cursor: default; }
+        #public-pages[hidden], #ris-explorer-pager[hidden], .card[hidden] { display: none; }
         /* Keep advanced result-set facets on the standalone catalogue only. */
         #public-facets { display: none !important; }
-        @media (max-width: 680px) { .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        @media (max-width: 380px) { .controls { grid-template-columns: 1fr; } }
+        @media (max-width: 680px) {
+          .controls-public { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 420px) {
+          .controls-public, .controls-secondary { grid-template-columns: minmax(0, 1fr); }
+          .controls-public #clear { justify-self: start; }
+        }
       `;
       doc.head.appendChild(style);
-      // Keep the embedded search compact; retain the full catalogue's filter implementation.
-      for (const id of ['journal', 'indexed-author', 'year-start', 'year-end']) {
-        const field = doc.getElementById(id);
-        const label = field?.closest('label');
-        if (label) label.hidden = true;
-      }
-      // New snapshots group bibliographic filters in a disclosure. Reuse the
-      // existing year control and its event handlers in the main search row.
-      const yearLabel = doc.getElementById('year')?.closest('label');
-      const reset = doc.getElementById('clear');
-      const controls = reset?.closest('.controls');
-      const bibliographic = doc.getElementById('public-bibliographic');
-      if (yearLabel && controls && reset.parentElement === controls) {
-        controls.insertBefore(yearLabel, reset);
-      }
-      if (bibliographic && !Array.from(bibliographic.querySelectorAll('label')).some(label => !label.hidden)) {
-        bibliographic.hidden = true;
-      }
       formatEmbeddedProvenance(doc);
       const siteLink = doc.querySelector('.meta-site-link');
       if (siteLink) {
         const trailing = siteLink.nextSibling;
         if (trailing?.nodeType === 3 && trailing.textContent.trim() === '.') trailing.remove();
       }
-      paginateEmbeddedExplorer(doc, frame);
+      const nativePager = doc.getElementById('public-pages');
+      const count = doc.getElementById('count');
+      if (nativePager && count?.parentNode) {
+        // Keep the catalogue's own total and navigation, including results on
+        // later pages. Move the existing controls without changing listeners.
+        const toolbar = doc.createElement('div');
+        toolbar.className = 'ris-explorer-toolbar';
+        count.parentNode.insertBefore(toolbar, count);
+        toolbar.append(count, nativePager);
+      } else if (!nativePager) {
+        paginateEmbeddedExplorer(doc);
+      }
+      fitEmbeddedExplorer(doc, frame);
     } catch {
       // Preserve the standalone catalogue layout if embedding is unavailable.
     }
