@@ -804,6 +804,7 @@ function alignEmbeddedExplorer(root) {
         .controls { gap: .55rem; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); }
         .controls > *, .controls input, .controls select { min-width: 0; max-width: 100%; }
         .controls input, .controls select { width: 100%; }
+        .controls label[hidden] { display: none !important; }
         :root[data-site-appearance="dark"] { color-scheme: dark; background: #19231f; }
         :root[data-site-appearance="dark"] body { background: #19231f; color: #f0eee7; }
         :root[data-site-appearance="dark"] a, :root[data-site-appearance="dark"] a:visited,
@@ -835,6 +836,12 @@ function alignEmbeddedExplorer(root) {
         @media (max-width: 850px) { .controls { grid-template-columns: 1fr; } }
       `;
       doc.head.appendChild(style);
+      // Keep the embedded search compact; retain the full catalogue's filter implementation.
+      for (const id of ['indexed-author', 'year-start', 'year-end']) {
+        const field = doc.getElementById(id);
+        const label = field?.closest('label');
+        if (label) label.hidden = true;
+      }
       formatEmbeddedProvenance(doc);
       const siteLink = doc.querySelector('.meta-site-link');
       if (siteLink) {
