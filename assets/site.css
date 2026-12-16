@@ -20,7 +20,7 @@ a:hover { text-decoration-thickness: 2px; }
 a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .skip { position: absolute; top: -6rem; left: 1rem; padding: .5rem 1rem; background: var(--surface); z-index: 2; }
 .skip:focus { top: .4rem; }
-.mast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.mast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 12px; }
 .brand { display: inline-flex; align-items: center; min-height: 44px; flex: none; font: 1.4rem/1 var(--serif); letter-spacing: -.04em; text-decoration: none; color: var(--ink); }
 nav { display: flex; gap: clamp(14px, 3vw, 33px); }
 nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: .95rem; white-space: nowrap; }
