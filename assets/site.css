@@ -183,6 +183,12 @@ main[data-digest-view="archive"] { font-size: 1rem; line-height: 1.68; }
 .digest-highlights { list-style: none; padding: 0; }
 .digest-highlights li + li { margin-top: 1.45rem; padding-top: 1.3rem; border-top: 1px solid var(--line); }
 .digest-highlights h3 { font-size: 1.22rem; line-height: 1.35; margin-bottom: .35rem; }
+.digest-theme-highlights { list-style: disc; padding-inline-start: 1.25rem; margin: .5rem 0; }
+.digest-theme-highlights li { line-height: 1.65; padding-inline-start: .12rem; overflow-wrap: anywhere; }
+.digest-theme-highlights li + li { margin-top: .5rem; }
+.digest-theme-highlights strong { color: var(--ink); font-weight: 600; }
+.digest-theme-sources { font-size: .9rem; color: var(--muted); margin-top: .65rem; }
+.digest-theme-sources .cite-link { vertical-align: baseline; font-size: inherit; line-height: inherit; }
 .digest-section-topics { margin-top: 1.55rem; }
 .digest-article .topic + .topic { margin-top: 1.5rem; }
 .digest-article .topic h3 { font-size: 1.22rem; line-height: 1.35; margin-bottom: .35rem; }
