@@ -1,0 +1,45 @@
+{
+  "schema_version": "ris.digest.presentation-briefings.v1",
+  "issues": [
+    {
+      "month": "2026-11",
+      "issue_sha256": "71087f832439758d312f6d25c8db4952d50c0b5e855014030b39d7c79d033e2e",
+      "cyclePulse": "Two studies examine metal-mixture associations using complementary statistical methods; neither investigated lung cancer.",
+      "papers": [
+        {
+          "source_id": "pmid:43083608",
+          "heading": "Metal mixtures and hyperuricemia",
+          "question": "Are baseline plasma metal mixtures associated with later hyperuricemia in workers?",
+          "method": "Nested case-control study of 1,722 workers (333 incident cases); Bayesian kernel machine regression and weighted quantile sum regression.",
+          "takeaway": "Both mixture models indicated a positive association; vanadium and strontium were prominent.",
+          "limitation": "Metals were measured at baseline only, so changes in exposure over time were not tracked."
+        },
+        {
+          "source_id": "pmid:43085123",
+          "heading": "Rare earth elements and polycystic ovary syndrome",
+          "question": "Are elements measured in endometrial tissue associated with polycystic ovary syndrome (PCOS)?",
+          "method": "Beijing case-control study of 224 participants (107 with PCOS); three mixture methods, including positive-direction weighted quantile sum regression.",
+          "takeaway": "All three methods indicated higher odds of PCOS; yttrium had the largest positive-direction weighted quantile sum weight.",
+          "limitation": "The design cannot establish whether tissue concentrations preceded PCOS or identify the exposure sources."
+        }
+      ],
+      "relevance": "My research themes include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. Comparing the direction of mixture-model results offers methodological context, but component rankings are study-specific; these findings cannot be pooled or transferred directly to area-level lung cancer risk models."
+    },
+    {
+      "month": "2026-10",
+      "issue_sha256": "71f997ebe75dc55a308b7e1e66d9492e5c032bc92959ce78ca234ba8ccf4601a",
+      "cyclePulse": "One study examines polycyclic aromatic hydrocarbon exposure and salivary biomarkers in children; the cleared Digest does not report an effect estimate.",
+      "papers": [
+        {
+          "source_id": "pmid:43083562",
+          "heading": "PAH exposure and salivary biomarkers in children",
+          "question": "How do salivary lactoferrin and sIgA relate to polycyclic aromatic hydrocarbon (PAH) exposure among children in an e-waste recycling area?",
+          "method": "The public Digest does not specify the study design or model; its evidence mode was a licensed abstract.",
+          "takeaway": "Preliminary screening identified the study, but the cleared Digest does not report the direction or magnitude of an association.",
+          "limitation": "AI-assisted screening was not independently human-reference validated; domain classifications remain uncertain and do not constitute autonomous canonical corpus admission."
+        }
+      ],
+      "relevance": "My research themes include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. The study provides context for exposure and biomarker assessment; it does not establish direct lung cancer or spatial-modeling evidence."
+    }
+  ]
+}
