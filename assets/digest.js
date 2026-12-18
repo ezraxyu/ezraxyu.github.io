@@ -865,6 +865,11 @@ function alignEmbeddedExplorer(root) {
         }
       `;
       doc.head.appendChild(style);
+      // Appraise links opt into the preliminary filters; normal discovery stays collapsed.
+      if (new URLSearchParams(window.location.search).get('filters') === 'open') {
+        const assessment = doc.getElementById('ris-scientific-inventory');
+        if (assessment?.tagName === 'DETAILS') assessment.open = true;
+      }
       formatEmbeddedProvenance(doc);
       const siteLink = doc.querySelector('.meta-site-link');
       if (siteLink) {
