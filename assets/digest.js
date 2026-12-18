@@ -184,6 +184,41 @@ async function loadPublishedIssues(base) {
   }));
 }
 
+// Format only the already-cleared public prose. Signed issue JSON and HTML remain unchanged.
+function digestSentences(text) {
+  const source = text.trim();
+  if (!source) return [];
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
+    return Array.from(segmenter.segment(source), part => part.segment.trim()).filter(Boolean);
+  }
+  // Preserve the complete prose rather than risk mis-segmenting scientific abbreviations.
+  return [source];
+}
+
+function digestLeadIn(sentence, limitation) {
+  // Descriptive presentation labels for the existing public issues; a neutral
+  // default avoids assigning unsupported study roles to future issue sentences.
+  const labels = [
+    [/^Preliminary screening examined\b/, 'Study focus'],
+    [/^In the Jinchang occupational cohort\b/, 'Study design'],
+    [/^In a Beijing case-control study\b/, 'Study design'],
+    [/^Among 1,722 workers\b/, 'Mixture association'],
+    [/^Vanadium and strontium\b/, 'Prominent metals'],
+    [/^Three mixture methods\b/, 'Mixture association'],
+    [/^The studies illustrate\b/, 'Methodological insight'],
+    [/^Preliminary AI-assisted screening\b/, 'Validation'],
+    [/^Findings are based on preliminary AI-assisted screening\b/, 'Validation'],
+    [/^Domain signals\b/, 'Uncertainty'],
+    [/^Evidence mode\b/, 'Evidence source'],
+    [/^The occupational study measured\b/, 'Exposure measurement'],
+    [/^In the Beijing study\b/, 'Temporality'],
+    [/^Neither study investigated\b/, 'Scope'],
+    [/^These findings cannot be pooled\b/, 'Transferability'],
+  ];
+  return labels.find(([pattern]) => pattern.test(sentence))?.[1] || (limitation ? 'Limitation' : 'Highlight');
+}
+
 function adaptNativeIssue(raw, entry) {
   const native = entry.nativeEntry;
   if (!native || raw.schema_version !== 'ris.digest.v1' ||
@@ -209,10 +244,14 @@ function adaptNativeIssue(raw, entry) {
       throw new Error('Invalid published issue theme');
     }
     const citations = theme.sources.map(id => sourceNumbers.get(id)).join(', ');
-    return { id: `theme-${index + 1}`, title: theme.heading,
-      paragraphs: [`${theme.synthesis} [${citations}]`, `Limitations. ${theme.limitations}`] };
+    const highlights = [
+      ...digestSentences(theme.synthesis).map(sentence => ({ label: digestLeadIn(sentence, false), text: sentence })),
+      ...digestSentences(theme.limitations).map(sentence => ({ label: digestLeadIn(sentence, true), text: sentence })),
+    ];
+    return { id: `theme-${index + 1}`, title: theme.heading, highlights, citations: `[${citations}]` };
   });
-  return { title: raw.title, date: raw.month, themes: raw.themes.map(t => t.heading), sections, references };
+  return { title: raw.title, date: raw.month, themes: raw.themes.map(t => t.heading), sections, references,
+    researchRelevance: 'My research interests include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. The featured studies may offer methodological or contextual insights; they do not necessarily provide direct evidence across all three themes.' };
 }
 
 function renderHomepageFeature(container, issue, base) {
@@ -401,6 +440,9 @@ function renderIssueDocument(container, issue, options = {}) {
       }
     }
   }
+  if (issue.researchRelevance) {
+    tocItems.push({ id: 'research-relevance', label: 'Relevance to my research themes' });
+  }
   if (issue.implications && Array.isArray(issue.implications.paragraphs) && issue.implications.paragraphs.length > 0) {
     tocItems.push({ id: 'implications', label: 'Implications' });
   }
@@ -481,6 +523,25 @@ function renderIssueDocument(container, issue, options = {}) {
       const secId = isValidSlug(sec.id) ? sec.id : 'section';
       const content = el('div');
 
+      if (Array.isArray(sec.highlights)) {
+        const list = el('ul', { className: 'digest-theme-highlights' });
+        for (const item of sec.highlights) {
+          const li = el('li', {}, [el('strong', { text: item.label + ': ' })]);
+          const detail = el('span');
+          appendTextWithCitations(detail, item.text, validRefNumbers);
+          li.append(detail);
+          list.append(li);
+        }
+        content.append(list);
+        if (sec.citations) {
+          const sources = el('p', { className: 'digest-theme-sources' }, [el('strong', { text: 'Sources: ' })]);
+          const links = el('span');
+          appendTextWithCitations(links, sec.citations, validRefNumbers);
+          sources.append(links);
+          content.append(sources);
+        }
+      }
+
       if (Array.isArray(sec.paragraphs)) {
         for (const para of sec.paragraphs) {
           const p = el('p');
@@ -521,6 +582,13 @@ function renderIssueDocument(container, issue, options = {}) {
         ]),
       );
     }
+  }
+
+  if (issue.researchRelevance) {
+    fragments.push(el('section', { className: 'block', 'aria-labelledby': 'research-relevance' }, [
+      el('h2', { id: 'research-relevance', text: 'Relevance to my research themes' }),
+      el('div', {}, [el('p', { text: issue.researchRelevance })]),
+    ]));
   }
 
   if (issue.implications && Array.isArray(issue.implications.paragraphs)) {
