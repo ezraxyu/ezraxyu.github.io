@@ -823,7 +823,7 @@ function alignEmbeddedExplorer(root) {
         body { background: #faf9f6; overflow-wrap: anywhere; }
         a, a:visited { color: #315b47; text-underline-offset: .2em; }
         .controls { gap: .55rem; align-items: end; }
-        .controls-public { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+        /* The generated catalogue owns the public control grid at every width. */
         .controls-secondary { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
         #public-bibliographic { margin: .4rem 0 1rem; }
         #public-bibliographic summary { cursor: pointer; min-height: 28px; }
@@ -860,12 +860,8 @@ function alignEmbeddedExplorer(root) {
         #public-pages[hidden], #ris-explorer-pager[hidden], .card[hidden] { display: none; }
         /* Keep advanced result-set facets on the standalone catalogue only. */
         #public-facets { display: none !important; }
-        @media (max-width: 680px) {
-          .controls-public { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
         @media (max-width: 420px) {
-          .controls-public, .controls-secondary { grid-template-columns: minmax(0, 1fr); }
-          .controls-public #clear { justify-self: start; }
+          .controls-secondary { grid-template-columns: minmax(0, 1fr); }
         }
       `;
       doc.head.appendChild(style);
