@@ -250,8 +250,58 @@ function adaptNativeIssue(raw, entry) {
     ];
     return { id: `theme-${index + 1}`, title: theme.heading, highlights, citations: `[${citations}]` };
   });
+  const count = references.length;
   return { title: raw.title, date: raw.month, themes: raw.themes.map(t => t.heading), sections, references,
+    cyclePulse: `${count} selected ${count === 1 ? 'publication' : 'publications'} in ${sections.length} ${sections.length === 1 ? 'research theme' : 'research themes'}.`,
+    paperBriefs: references.map(ref => ({ heading: ref.title, source: ref })),
+    briefingComplete: false,
+    originalIssueHref: `../${raw.month}/`,
     researchRelevance: 'My research interests include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. The featured studies may offer methodological or contextual insights; they do not necessarily provide direct evidence across all three themes.' };
+}
+
+// Presentation-only briefs are pinned to the exact, already-published native issue
+// bytes. A new or revised issue can never inherit stale paper-specific claims.
+function applyPresentationBriefing(issue, raw, collection, issueHash) {
+  if (collection?.schema_version !== 'ris.digest.presentation-briefings.v1' || !Array.isArray(collection.issues)) return issue;
+  const matching = collection.issues.filter(item => item?.month === raw.month && item.issue_sha256 === issueHash);
+  if (matching.length !== 1) return issue;
+  const brief = matching[0];
+  const validText = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 600;
+  if (!validText(brief.cyclePulse) || !validText(brief.relevance) ||
+      !Array.isArray(brief.papers) || brief.papers.length !== raw.sources.length) return issue;
+  const byId = new Map(raw.sources.map((source, index) => [source.identifier, issue.references[index]]));
+  const seen = new Set();
+  const papers = [];
+  for (const paper of brief.papers) {
+    if (!paper || !byId.has(paper.source_id) || seen.has(paper.source_id) ||
+        ![paper.heading, paper.question, paper.method, paper.takeaway].every(validText) ||
+        (paper.limitation !== undefined && !validText(paper.limitation))) return issue;
+    seen.add(paper.source_id);
+    papers.push({ heading: paper.heading, question: paper.question, method: paper.method,
+      takeaway: paper.takeaway, limitation: paper.limitation, source: byId.get(paper.source_id) });
+  }
+  return { ...issue, cyclePulse: brief.cyclePulse, paperBriefs: papers, researchRelevance: brief.relevance,
+    briefingComplete: true, sections: [] };
+}
+
+async function loadNativeIssueBriefing(entry, dataPath) {
+  const response = await fetch(dataPath, { headers: { Accept: 'application/json' }, cache: 'no-cache' });
+  if (!response.ok) throw new Error('Published Digest issue unavailable');
+  const bytes = await response.arrayBuffer();
+  const raw = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  const issue = adaptNativeIssue(raw, entry);
+  try {
+    const [buffer, collection] = await Promise.all([
+      globalThis.crypto.subtle.digest('SHA-256', bytes),
+      fetchJson('../../assets/digest-briefings.json?v=ris-digest-briefing-20261218'),
+    ]);
+    const hash = Array.from(new Uint8Array(buffer), value => value.toString(16).padStart(2, '0')).join('');
+    return applyPresentationBriefing(issue, raw, collection, hash);
+  } catch {
+    // Fail back to the source-linked, cleared thematic highlights, not invented
+    // paper-level claims. This also preserves access in older browsers.
+    return issue;
+  }
 }
 
 function renderHomepageFeature(container, issue, base) {
@@ -446,7 +496,7 @@ function renderIssueDocument(container, issue, options = {}) {
   if (issue.implications && Array.isArray(issue.implications.paragraphs) && issue.implications.paragraphs.length > 0) {
     tocItems.push({ id: 'implications', label: 'Implications' });
   }
-  if (Array.isArray(issue.references) && issue.references.length > 0) {
+  if (!issue.briefingComplete && Array.isArray(issue.references) && issue.references.length > 0) {
     tocItems.push({ id: 'references', label: 'References' });
   }
 
@@ -464,10 +514,12 @@ function renderIssueDocument(container, issue, options = {}) {
   const headerChildren = [
     el('p', { className: 'digest-meta' }, metaParts),
     el('h1', { className: 'digest-title', text: issue.title }),
-    buildThemesLine(issue.themes),
+    issue.cyclePulse
+      ? el('p', { className: 'digest-cycle-pulse' }, [el('strong', { text: 'Cycle pulse: ' }), issue.cyclePulse])
+      : buildThemesLine(issue.themes),
   ];
 
-  if (tocItems.length > 0) {
+  if (!issue.cyclePulse && tocItems.length > 0) {
     headerChildren.push(
       el('nav', { className: 'digest-toc', 'aria-label': 'In this issue' }, [
         el('p', { className: 'digest-toc-label', text: 'In this issue' }),
@@ -483,6 +535,35 @@ function renderIssueDocument(container, issue, options = {}) {
   }
 
   fragments.push(el('header', { className: 'digest-header' }, headerChildren));
+
+  if (Array.isArray(issue.paperBriefs) && issue.paperBriefs.length > 0) {
+    const cards = issue.paperBriefs.map(paper => {
+      const source = paper.source;
+      const sourceLink = el('a', { href: source.url, className: 'digest-paper-link',
+        'aria-label': `Read publication: ${source.title}`, text: 'Read paper' });
+      const body = [el('h3', { text: paper.heading })];
+      if (issue.briefingComplete) {
+        const bullets = [
+          el('li', {}, [el('strong', { text: 'Question: ' }), paper.question]),
+          el('li', {}, [el('strong', { text: 'Method/model: ' }), paper.method]),
+          el('li', {}, [el('strong', { text: 'Key takeaway: ' }), paper.takeaway, ' ', sourceLink]),
+        ];
+        if (paper.limitation) bullets.push(el('li', { className: 'digest-paper-limitation' }, [
+          el('strong', { text: 'Limitation: ' }), paper.limitation,
+        ]));
+        body.push(el('ul', { className: 'digest-paper-bullets' }, bullets));
+      } else {
+        body.push(el('p', {}, [sourceLink]));
+      }
+      return el('article', { className: 'digest-paper' }, body);
+    });
+    const body = el('div', { className: 'digest-paper-list' }, cards);
+    if (!issue.briefingComplete) body.append(el('p', { className: 'digest-paper-fallback' ,
+      text: 'Paper-specific questions, methods and findings have not been separately prepared for this issue; the cleared thematic highlights are shown below.' }));
+    fragments.push(el('section', { className: 'block digest-paper-section', 'aria-labelledby': 'paper-highlights' }, [
+      el('h2', { id: 'paper-highlights', text: 'Paper highlights' }), body,
+    ]));
+  }
 
   if (Array.isArray(issue.editorialIntroduction) && issue.editorialIntroduction.length > 0) {
     const introBody = el('div');
@@ -620,7 +701,7 @@ function renderIssueDocument(container, issue, options = {}) {
     );
   }
 
-  if (Array.isArray(issue.references) && issue.references.length > 0) {
+  if (!issue.briefingComplete && Array.isArray(issue.references) && issue.references.length > 0) {
     const refList = el(
       'ol',
       { className: 'citations digest-refs' },
@@ -658,6 +739,12 @@ function renderIssueDocument(container, issue, options = {}) {
         el('div', {}, [refList]),
       ]),
     );
+  }
+
+  if (issue.originalIssueHref) {
+    fragments.push(el('p', { className: 'digest-approved-source' }, [
+      el('a', { href: issue.originalIssueHref, text: 'Full approved issue and source details' }),
+    ]));
   }
 
   const neighborLinks = [];
@@ -743,8 +830,9 @@ async function initProductionIssue(root) {
     const dataPath = entry.dataPath
       ? `../${entry.dataPath.replace(/^\.?\//, '')}`
       : `../data/issues/${entry.slug}.json`;
-    const rawIssue = await fetchJson(dataPath);
-    const issue = entry.nativeEntry ? adaptNativeIssue(rawIssue, entry) : rawIssue;
+    const issue = entry.nativeEntry
+      ? await loadNativeIssueBriefing(entry, dataPath)
+      : await fetchJson(dataPath);
 
     renderIssueDocument(container, issue, {
       archiveHref: '../',
