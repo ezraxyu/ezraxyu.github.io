@@ -63,6 +63,26 @@ button:hover{background:#284538}
   <h1>Research Literature Explorer</h1>
   <p class="meta-note">Automatically updated literature discovery resource. Search matches may be incomplete or irrelevant and do not constitute a systematic review, peer-review verification or formal evidence assessment.</p><p class="meta-note meta-provenance"><strong>Last updated:</strong> <time datetime="2026-12-18T10:36:41.822746+00:00">December 18, 2026, 03:36 PT</time></p>
 </header>
+<script>
+(() => {
+  // Leave the pre-rendered Vancouver timestamp intact if local formatting is unavailable.
+  const node = document.querySelector('p.meta-provenance time[datetime]');
+  if (!node) return;
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!zone || zone === 'America/Vancouver' || zone === 'Canada/Pacific') return;
+    const stamp = new Date(node.dateTime);
+    if (!Number.isFinite(stamp.getTime())) return;
+    const formatted = new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone, year: 'numeric', month: 'long', day: 'numeric',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short'
+    }).format(stamp);
+    if (formatted) node.textContent = formatted;
+  } catch (_) {
+    // Preserve the Vancouver text if Intl or the time zone is unsupported.
+  }
+})();
+</script>
 <section class="controls controls-public" aria-label="Search and filters">
   <label>Search literature
     <input id="q" type="search" placeholder="e.g., Bayesian, radon, Smith">
