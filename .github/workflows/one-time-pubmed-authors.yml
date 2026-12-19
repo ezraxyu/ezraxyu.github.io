@@ -1,0 +1,173 @@
+name: One-time PubMed author metadata backfill
+on:
+  push:
+    branches: [maintenance/pubmed-author-backfill-run-20261219]
+    paths: ['.github/workflows/one-time-pubmed-authors.yml']
+permissions:
+  contents: write
+jobs:
+  backfill:
+    if: github.repository == 'ezraxyu/ezraxyu.github.io' && github.ref == 'refs/heads/maintenance/pubmed-author-backfill-run-20261219'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v5
+      - name: Retrieve and verify bibliographic author metadata only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object explorer/index.html)" = e9480b87be0c9fcd601daa45babd9dcf5ace3b2b
+          python3 - <<'PY'
+          import collections, copy, html, json, pathlib, re, time, urllib.parse, urllib.request, urllib.error
+          path = pathlib.Path("explorer/index.html")
+          source = path.read_bytes().decode("utf-8")
+          pattern = r'<script\b[^>]*id="ris-explorer-data"[^>]*>([\s\S]*?)</script>'
+          matches = list(re.finditer(pattern, source))
+          assert len(matches) == 1
+          m = matches[0]
+          payload = json.loads(m[1])
+          rows = payload["records"]
+          assert len(rows) == 1225
+          assert len({r["identity"] for r in rows}) == len(rows)
+          assert all(isinstance(r.get("authors"), list) for r in rows)
+          missing = {r["identity"]: r for r in rows if not r["authors"]}
+          assert len(missing) == 940
+          def check_no_abstract(x):
+              if isinstance(x, dict):
+                  for k, v in x.items():
+                      assert re.sub(r"[^a-z]", "", k.lower()) not in {"abstract", "abstracttext", "otherabstract", "abstractcontent"}, "Abstract field rejected"
+                      check_no_abstract(v)
+              elif isinstance(x, list):
+                  for v in x:
+                      check_no_abstract(v)
+          check_no_abstract(payload)
+          def chunks(values, n):
+              seq = list(values)
+              return [seq[i:i+n] for i in range(0, len(seq), n)]
+          def request(endpoint, params):
+              assert endpoint in {"esummary", "esearch", "elink"}
+              query = urllib.parse.urlencode(dict(params, retmode="json", tool="ezraxyu_website_metadata_backfill"))
+              url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/" + endpoint + ".fcgi?" + query
+              for attempt in range(4):
+                  time.sleep(0.42)
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "ezraxyu-website-author-metadata/1.0", "Accept": "application/json"})
+                      with urllib.request.urlopen(req, timeout=40) as response:
+                          assert urllib.parse.urlparse(response.geturl()).hostname == "eutils.ncbi.nlm.nih.gov"
+                          result = json.load(response)
+                      if "error" in result or "ERROR" in result:
+                          raise ValueError("NCBI returned an error")
+                      check_no_abstract(result)
+                      return result
+                  except (OSError, ValueError) as error:
+                      if attempt == 3:
+                          raise RuntimeError(f"{endpoint} request failed: {type(error).__name__}") from None
+                      time.sleep(2 ** attempt)
+          def summaries(ids):
+              out = {}
+              for batch in chunks(sorted(set(ids)), 100):
+                  result = request("esummary", {"db": "pubmed", "id": ",".join(batch)})["result"]
+                  assert isinstance(result.get("uids"), list)
+                  for uid in result["uids"]:
+                      uid = str(uid)
+                      assert uid in batch
+                      rec = result.get(uid)
+                      if isinstance(rec, dict) and "error" not in rec and str(rec.get("uid")) == uid:
+                          out[uid] = rec
+              return out
+          def exact_ids(rec, kind):
+              return {str(a.get("value", "")).casefold() for a in rec.get("articleids", []) if str(a.get("idtype", "")).casefold() == kind}
+          direct = {k: k.split(":", 1)[1] for k in missing if re.fullmatch(r"pmid:\d+", k)}
+          doi_rows = {k: k.split(":", 1)[1].casefold() for k in missing if k.startswith("doi:")}
+          pmc_rows = {k: k.split(":", 1)[1].upper() for k in missing if re.fullmatch(r"PMC:PMC\d+", k)}
+          assert len(direct) + len(doi_rows) + len(pmc_rows) == len(missing)
+          doi_candidates = set()
+          for group in chunks(sorted(set(doi_rows.values())), 12):
+              assert all('"' not in d and "\n" not in d for d in group)
+              term = " OR ".join(f'("{d}"[AID])' for d in group)
+              result = request("esearch", {"db": "pubmed", "term": term, "retmax": 200})["esearchresult"]
+              assert int(result["count"]) == len(result["idlist"]), "Unexpected truncated DOI search"
+              doi_candidates.update(str(x) for x in result["idlist"])
+          pmc_candidates = {}
+          for key, pmcid in pmc_rows.items():
+              result = request("elink", {"dbfrom": "pmc", "db": "pubmed", "linkname": "pmc_pubmed", "id": pmcid[3:]})
+              links = set()
+              for linkset in result["linksets"]:
+                  if [str(x) for x in linkset.get("ids", [])] != [pmcid[3:]]:
+                      continue
+                  for db in linkset.get("linksetdbs", []):
+                      if db.get("linkname") == "pmc_pubmed" and db.get("dbto") == "pubmed":
+                          links.update(str(x) for x in db.get("links", []))
+              if len(links) == 1:
+                  pmc_candidates[key] = next(iter(links))
+          docs = summaries(set(direct.values()) | doi_candidates | set(pmc_candidates.values()))
+          matches_by_id = dict(direct)
+          for key, doi in doi_rows.items():
+              hits = [uid for uid in doi_candidates if uid in docs and doi in exact_ids(docs[uid], "doi")]
+              if len(hits) == 1:
+                  matches_by_id[key] = hits[0]
+          for key, uid in pmc_candidates.items():
+              if uid in docs and pmc_rows[key].casefold() in exact_ids(docs[uid], "pmc"):
+                  matches_by_id[key] = uid
+          fills = {}
+          counts = collections.Counter()
+          for key in missing:
+              uid = matches_by_id.get(key)
+              if uid is None or uid not in docs:
+                  counts["no_verified_pubmed_match"] += 1
+                  continue
+              record = docs[uid]
+              if "authors" not in record or not isinstance(record["authors"], list):
+                  counts["author_metadata_not_returned"] += 1
+                  continue
+              names = []
+              for author in record["authors"]:
+                  name = author.get("name")
+                  if isinstance(name, str) and name.strip():
+                      assert len(name) <= 1000 and not any(ord(c) < 32 for c in name)
+                      names.append(name.strip())
+              if not names:
+                  counts["pubmed_no_author_names"] += 1
+                  continue
+              fills[key] = names
+              counts["filled_" + key.split(":", 1)[0]] += 1
+          assert fills, "No verified metadata obtained"
+          target = r'"authors":\[\],"identity":("(?:[^"\\]|\\.)*")'
+          seen = set()
+          def replace(match):
+              identity = json.loads(match[1])
+              if identity not in fills:
+                  return match[0]
+              assert identity not in seen
+              seen.add(identity)
+              names = json.dumps(fills[identity], ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+              return '"authors":' + names + ',"identity":' + match[1]
+          revised_payload = re.sub(target, replace, m[1])
+          assert seen == set(fills)
+          revised = source[:m.start(1)] + revised_payload + source[m.end(1):]
+          actual = json.loads(revised_payload)
+          expected = copy.deepcopy(payload)
+          for row in expected["records"]:
+              if row["identity"] in fills:
+                  row["authors"] = fills[row["identity"]]
+          assert actual == expected
+          check_no_abstract(actual)
+          assert sum(not r["authors"] for r in actual["records"]) == 940 - len(fills)
+          for row in actual["records"]:
+              if row["identity"] in missing and row["identity"] not in fills:
+                  assert not row["authors"]
+          path.write_bytes(revised.encode("utf-8"))
+          print("BACKFILL_SUMMARY " + json.dumps(dict(counts, total=1225, before_empty=940, added=len(fills), after_empty=940-len(fills), abstracts_requested=0, abstract_fields=0, other_fields_changed=0), sort_keys=True))
+          for example in ("pmid:43106769","pmid:43110089","pmid:43104655","pmid:43106120"):
+              print("EXAMPLE " + example + " " + str(len(fills.get(example, []))))
+          PY
+      - name: Commit only the verified result to the isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only)" = explorer/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- explorer/index.html
+          git commit -m "Backfill verified PubMed author metadata"
+          git push origin HEAD:refs/heads/maintenance/pubmed-author-backfill-run-20261219
