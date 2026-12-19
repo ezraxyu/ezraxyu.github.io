@@ -1,0 +1,205 @@
+name: One-time remaining author metadata recovery
+on:
+  push:
+    branches: [maintenance/remaining-author-metadata-run-20261219]
+    paths: ['.github/workflows/one-time-remaining-authors.yml']
+permissions:
+  contents: write
+jobs:
+  recover:
+    if: github.repository == 'ezraxyu/ezraxyu.github.io' && github.ref == 'refs/heads/maintenance/remaining-author-metadata-run-20261219'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v5
+      - name: Retrieve verified author-only metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object explorer/index.html)" = 4f23e72e0b3dd5a5902be8124c40661b24fd36b7
+          python3 - <<'PY'
+          import collections, copy, html, json, pathlib, re, time, unicodedata, urllib.parse, urllib.request, urllib.error
+          from concurrent.futures import ThreadPoolExecutor
+          path = pathlib.Path("explorer/index.html")
+          source = path.read_bytes().decode("utf-8")
+          matches = list(re.finditer(r'<script\b[^>]*id="ris-explorer-data"[^>]*>([\s\S]*?)</script>', source))
+          assert len(matches)==1
+          m=matches[0]
+          old=json.loads(m[1])
+          rows=old["records"]
+          assert len(rows)==1225 and len({r["identity"] for r in rows})==1225
+          assert all(isinstance(r.get("authors"),list) for r in rows)
+          missing={r["identity"]:r for r in rows if not r["authors"]}
+          assert len(missing)==93
+          doi={k:k.split(":",1)[1].casefold() for k in missing if k.startswith("doi:")}
+          pmc={k:k.split(":",1)[1].upper() for k in missing if re.fullmatch(r"PMC:PMC\d+",k)}
+          assert len(doi)==89 and len(pmc)==4
+          def norm_title(s):
+              s=html.unescape(html.unescape(str(s or "")))
+              s=re.sub(r"</?(?:i|b|sub|sup|em|strong|jats:[a-z]+)\b[^>]*>","",s,flags=re.I)
+              s=unicodedata.normalize("NFKC",s).casefold()
+              return "".join(c for c in s if c.isalnum())
+          def doi_value(s):
+              return re.sub(r"^https?://(?:dx\.)?doi\.org/","",str(s or "").strip(),flags=re.I).casefold()
+          def check_no_abstract(x):
+              if isinstance(x,dict):
+                  for k,v in x.items():
+                      assert re.sub(r"[^a-z]", "", k.lower()) not in {"abstract","abstracttext","abstractinvertedindex","abstractcontent","otherabstract"}, "Unexpected abstract field"
+                      check_no_abstract(v)
+              elif isinstance(x,list):
+                  for v in x:check_no_abstract(v)
+          check_no_abstract(old)
+          def get(url,params):
+              host=urllib.parse.urlparse(url).hostname
+              assert host in {"api.crossref.org","api.openalex.org","www.ebi.ac.uk"}
+              for attempt in range(3):
+                  time.sleep(0.28)
+                  try:
+                      req=urllib.request.Request(url+"?"+urllib.parse.urlencode(params),headers={"Accept":"application/json","User-Agent":"ezraxyu-public-website-author-metadata/1.0"})
+                      with urllib.request.urlopen(req,timeout=18) as response:
+                          assert urllib.parse.urlparse(response.geturl()).hostname==host
+                          result=json.load(response)
+                      check_no_abstract(result)
+                      return result,"ok"
+                  except urllib.error.HTTPError as e:
+                      if e.code in (400,401,403,404,422):
+                          return None,"http_"+str(e.code)
+                      if attempt==2:return None,"http_"+str(e.code)
+                      time.sleep(2**attempt)
+                  except (OSError,ValueError):
+                      if attempt==2:return None,"transport_error"
+                      time.sleep(2**attempt)
+          def groups(values,n):
+              seq=list(values)
+              return [seq[i:i+n] for i in range(0,len(seq),n)]
+          def names_clean(values):
+              if not values or any(not isinstance(v,str) or not v.strip() or len(v)>1000 or any(ord(c)<32 for c in v) for v in values):return []
+              return [v.strip() for v in values]
+          def title_ok(key,title):
+              return bool(norm_title(title)) and norm_title(title)==norm_title(missing[key]["title"])
+          # Exact DOI via list endpoint, projected fields only. Do not call the full singleton record.
+          def crossref_lookup(item):
+              key,d=item
+              data,status=get("https://api.crossref.org/works",{"filter":"doi:"+d,"select":"DOI,title,author,issued","rows":2})
+              if status!="ok":return key,[],status
+              hits=[r for r in data.get("message",{}).get("items",[]) if doi_value(r.get("DOI"))==d]
+              if len(hits)!=1:return key,[],"no_exact_match" if not hits else "ambiguous"
+              rec=hits[0]
+              if not any(title_ok(key,t) for t in rec.get("title",[])):return key,[],"title_conflict"
+              values=[]
+              for a in rec.get("author",[]):
+                  name=" ".join(str(a.get(k) or "").strip() for k in ("given","family")).strip() or a.get("name","")
+                  values.append(name)
+              names=names_clean(values)
+              return key,names,"matched" if names else "no_author_metadata"
+          candidates={key:{} for key in missing}
+          diagnostics={key:{} for key in missing}
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              for key,names,status in pool.map(crossref_lookup,doi.items()):
+                  diagnostics[key]["Crossref"]=status
+                  if names:candidates[key]["Crossref"]=names
+          for key in pmc:diagnostics[key]["Crossref"]="no_doi"
+          # Europe PMC lite is metadata-only; never request core, fullTextXML, or abstracts.
+          for batch in groups(list(missing),10):
+              terms=[]
+              for k in batch:
+                  terms.append(('DOI:"'+doi[k]+'"') if k in doi else ('PMCID:'+pmc[k]))
+              data,status=get("https://www.ebi.ac.uk/europepmc/webservices/rest/search",{"query":" OR ".join("("+t+")" for t in terms),"format":"json","resultType":"lite","pageSize":100})
+              records=(data or {}).get("resultList",{}).get("result",[])
+              if status=="ok" and int(data.get("hitCount",0))>len(records):status="truncated_results"
+              for key in batch:
+                  if status!="ok":diagnostics[key]["EuropePMC"]=status;continue
+                  hits=[r for r in records if (doi_value(r.get("doi"))==doi[key] if key in doi else str(r.get("pmcid") or (r.get("id") if r.get("source")=="PMC" else "")).upper()==pmc[key])]
+                  good=[r for r in hits if title_ok(key,r.get("title"))]
+                  if not good:
+                      diagnostics[key]["EuropePMC"]="title_conflict" if hits else "no_exact_match"
+                      continue
+                  byline_lists=set()
+                  for r in good:
+                      s=r.get("authorString","")
+                      if not isinstance(s,str) or re.search(r"\bet al\.?\s*$",s,re.I):continue
+                      values=names_clean(s.rstrip(".").split(","))
+                      if values:byline_lists.add(tuple(values))
+                  if len(byline_lists)==1:
+                      candidates[key]["EuropePMC"]=list(next(iter(byline_lists)))
+                      diagnostics[key]["EuropePMC"]="matched"
+                  else:diagnostics[key]["EuropePMC"]="ambiguous" if len(byline_lists)>1 else "no_author_metadata"
+          # OpenAlex projected authorship fields only; reject a secondary DOI pointing to a different primary work.
+          oa_block=None
+          for batch in groups(doi,20):
+              if oa_block:
+                  for key in batch:diagnostics[key]["OpenAlex"]=oa_block
+                  continue
+              data,status=get("https://api.openalex.org/works",{"filter":"doi:"+"|".join(doi[k] for k in batch),"select":"id,doi,title,publication_year,authorships,authors_count","per_page":100})
+              if status in {"http_401","http_403","http_429"}:oa_block=status
+              records=(data or {}).get("results",[])
+              if status=="ok" and int(data.get("meta",{}).get("count",0))>len(records):status="truncated_results"
+              for key in batch:
+                  if status!="ok":diagnostics[key]["OpenAlex"]=status;continue
+                  hits=[r for r in records if doi_value(r.get("doi"))==doi[key]]
+                  good=[r for r in hits if title_ok(key,r.get("title")) and r.get("publication_year")==missing[key]["year"]]
+                  if len(good)!=1:
+                      diagnostics[key]["OpenAlex"]="ambiguous" if len(good)>1 else ("title_or_year_conflict" if hits else "no_exact_match")
+                      continue
+                  rec=good[0]
+                  byline=rec.get("authorships",[])
+                  if rec.get("authors_count",len(byline))!=len(byline):
+                      diagnostics[key]["OpenAlex"]="truncated_authors";continue
+                  names=names_clean([a.get("raw_author_name") or (a.get("author") or {}).get("display_name") for a in byline])
+                  if names:candidates[key]["OpenAlex"]=names
+                  diagnostics[key]["OpenAlex"]="matched" if names else "no_author_metadata"
+          for key in pmc:diagnostics[key]["OpenAlex"]="no_doi"
+          # Prefer publisher-deposited Crossref bylines, then exact Europe PMC / OpenAlex.
+          # Do not choose conflicting lists of different lengths; names may legitimately differ in initials/format.
+          fills={}; reasons=collections.Counter(); sources=collections.Counter()
+          for key in missing:
+              valid=candidates[key]
+              if not valid:
+                  statuses=set(diagnostics[key].values())
+                  if "ambiguous" in statuses:reason="ambiguous"
+                  elif "title_conflict" in statuses or "title_or_year_conflict" in statuses:reason="identity_metadata_conflict"
+                  elif "no_author_metadata" in statuses:reason="no_author_metadata"
+                  elif any(s.startswith("http_") or s in {"transport_error","truncated_results"} for s in statuses):reason="provider_unavailable_or_no_exact_match"
+                  else:reason="no_verified_exact_match"
+                  reasons[reason]+=1
+                  print("HELD",key,reason,json.dumps(diagnostics[key],sort_keys=True))
+                  continue
+              if len({len(v) for v in valid.values()})>1:
+                  reasons["conflicting_author_counts"]+=1
+                  print("HELD",key,"conflicting_author_counts",json.dumps({k:len(v) for k,v in valid.items()},sort_keys=True))
+                  continue
+              provider=next(p for p in ("Crossref","EuropePMC","OpenAlex") if p in valid)
+              fills[key]=valid[provider];sources[provider]+=1
+              print("RECOVERED",key,provider,len(fills[key]))
+          assert fills,"No verified author metadata obtained"
+          seen=set()
+          def replace(match):
+              key=json.loads(match[1])
+              if key not in fills:return match[0]
+              assert key not in seen
+              seen.add(key)
+              encoded=json.dumps(fills[key],ensure_ascii=True,separators=(",",":")).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
+              return '"authors":'+encoded+',"identity":'+match[1]
+          revised_payload=re.sub(r'"authors":\[\],"identity":("(?:[^"\\]|\\.)*")',replace,m[1])
+          assert seen==set(fills)
+          actual=json.loads(revised_payload)
+          expected=copy.deepcopy(old)
+          for r in expected["records"]:
+              if r["identity"] in fills:r["authors"]=fills[r["identity"]]
+          assert actual==expected
+          check_no_abstract(actual)
+          assert sum(not r["authors"] for r in actual["records"])==93-len(fills)
+          path.write_bytes((source[:m.start(1)]+revised_payload+source[m.end(1):]).encode("utf-8"))
+          providers={p:dict(collections.Counter(d.get(p,"not_attempted") for d in diagnostics.values())) for p in ("Crossref","EuropePMC","OpenAlex")}
+          print("RECOVERY_SUMMARY "+json.dumps({"total":1225,"before_empty":93,"recovered":len(fills),"after_empty":93-len(fills),"sources":dict(sources),"held_reasons":dict(reasons),"provider_results":providers,"abstracts_requested":0,"abstract_fields":0,"other_fields_changed":0},sort_keys=True))
+          PY
+      - name: Commit verified result to isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only)" = explorer/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- explorer/index.html
+          git commit -m "Recover remaining verified bibliographic author metadata"
+          git push origin HEAD:refs/heads/maintenance/remaining-author-metadata-run-20261219
