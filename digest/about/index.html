@@ -26,7 +26,7 @@
 </header>
 <main class="wrap inner-main ris-main ris-about-main" id="main" tabindex="-1">
   <h1>Research Intelligence System</h1>
-  <p class="lede">Ongoing literature surveillance, a searchable literature catalogue and editorially cleared preliminary research synthesis.</p>
+  <p class="lede">Ongoing literature surveillance, a searchable catalogue and provenance-checked research synthesis.</p>
   <figure class="ris-progression" aria-label="Scientific workflow">
     <ol class="ris-progression-steps" role="list">
       <li class="ris-progression-step"><a class="ris-progression-link" href="/digest/explorer/" aria-label="Discover — open Literature Explorer">
@@ -40,7 +40,7 @@
         <span class="ris-progression-name">Appraise</span>
         <span class="ris-progression-detail">Evidence and methodological appraisal<span class="ris-progression-status">In development</span></span>
       </li>
-      <li class="ris-progression-step"><a class="ris-progression-link" href="/digest/" aria-label="Synthesize — open the preliminary, editorially cleared Research Digest">
+      <li class="ris-progression-step"><a class="ris-progression-link" href="/digest/" aria-label="Synthesize — open the Research Digest">
         <span class="ris-progression-icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="12" cy="19" r="3"/><path d="M8 6h8M6.5 8.5l4 7.5m7-7.5-4 7.5"/></svg></span>
         <span class="ris-progression-name">Synthesize</span>
         <span class="ris-progression-detail">Evidence integration and interpretation<span class="ris-progression-status">Preliminary Digest</span></span>
@@ -49,20 +49,20 @@
   </figure>
   <section class="ris-method-note" aria-labelledby="methodological-note">
     <h2 id="methodological-note">Methodological Note</h2>
-    <p>The Research Intelligence System (RIS) supports ongoing literature surveillance and preliminary evidence synthesis. It draws on established bibliographic sources, including PubMed and Europe PMC, and emphasizes transparent evidence provenance, methodological rigour and scientific verification. Screening and synthesis may be AI-assisted, and coverage and findings remain preliminary. Its outputs support research exploration and do not constitute a formal systematic review or a fully validated evidence appraisal.</p>
+    <p>RIS uses rule-constrained, AI-assisted screening and synthesis with source provenance checks. Coverage is not exhaustive and findings are provisional. These outputs support literature discovery and interpretation, not a formal systematic review or formal risk-of-bias appraisal.</p>
   </section>
 
 
 <section class="ris-method-note" aria-labelledby="ris-capabilities-title">
   <h2 id="ris-capabilities-title">System Capabilities</h2>
-  <p><strong>Literature surveillance and discovery.</strong> The system collects and preliminarily screens research from PubMed and Europe PMC. The <a href="/digest/explorer/">Literature Explorer</a> lets readers search the catalogue and filter by research topic and publication year.</p>
-  <p><strong>Scientific assessment.</strong> The system supports private evidence extraction and methodological appraisal. The public Explorer displays selected preliminary study assessments that have passed editorial clearance. Assessment filters are currently expanding through an updated open-license screening pipeline; broader catalogue updates are planned for early 2027.</p>
-  <p><strong>Preliminary evidence synthesis.</strong> The <a href="/digest/">Research Digest</a> summarizes selected publications after editorial clearance. These summaries are not systematic reviews or formal evidence assessments.</p>
+  <p><strong>Literature surveillance and discovery.</strong> The system collects and screens records from PubMed and Europe PMC. The <a href="/digest/explorer/">Literature Explorer</a> lets readers search the catalogue and filter by research topic and publication year.</p>
+  <p><strong>Scientific assessment.</strong> The two-lane screening pipeline runs weekly, classifying verified CC BY/CC0 abstracts and metadata-only records (title, MeSH and publication types). The Explorer displays provenance-checked classifications. Full methodological appraisal remains in development.</p>
+  <p><strong>Evidence synthesis.</strong> The <a href="/digest/">Research Digest</a> summarizes selected publications using source-verified evidence and rule-constrained synthesis.</p>
 </section>
 <section class="ris-method-note" aria-labelledby="filter-methodology">
   <h2 id="filter-methodology">Filter Definitions &amp; Methodology</h2>
   <p>Explorer categories adapt <a href="https://healthdata.org/gbd">GBD</a> cause and risk-factor groupings, <a href="https://www.who.int/standards/classifications/classification-of-diseases/">WHO ICD-11</a>, and <a href="https://www.nlm.nih.gov/mesh/pubtypes.html">NLM publication types</a>; they are not formal codes.</p>
-  <p>Verified CC BY/CC0 abstracts undergo full-abstract screening; other records use only titles, PubMed MeSH and publication types. Restricted abstracts are not sent to external AI. Missing or Unspecified tags indicate insufficient evidence or incomplete screening, not irrelevance or lower quality.</p>
+  <p>Verified CC BY/CC0 abstracts undergo full-abstract screening; other records use only titles, PubMed MeSH and publication types. Restricted abstracts are not sent to external AI. Unspecified indicates insufficient evidence in the available abstract or metadata; untagged records may not yet have been screened. Neither implies irrelevance or lower quality.</p>
   <details style="margin-top:.65rem;margin-inline-start:var(--academic-inset,0px);font:1rem/1.65 var(--sans);color:var(--ink)">
     <summary style="cursor:pointer;color:var(--accent)">View category definitions</summary>
     <ul style="margin-top:.5rem;padding-inline-start:1.25rem;font-size:.95rem">
