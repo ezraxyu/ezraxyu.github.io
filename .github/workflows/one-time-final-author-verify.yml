@@ -1,0 +1,45 @@
+name: Verify final isolated author backfill DOI
+on:
+  push:
+    branches: [maintenance/remaining-author-metadata-run-20261219]
+    paths: ['.github/workflows/one-time-final-author-verify.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - name: Exact Crossref DOI and title verification, no abstracts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, re, pathlib, urllib.request, urllib.parse, unicodedata, html, time
+          source=pathlib.Path("explorer/index.html").read_text()
+          p=json.loads(re.search(r'<script\b[^>]*id="ris-explorer-data"[^>]*>([\s\S]*?)</script>', source)[1])
+          row=next(r for r in p["records"] if r["identity"]=="PMC:PMC12546182")
+          doi="10.1210/jendso/bvaf149.1903"
+          params={"filter":"doi:"+doi,"select":"DOI,title,author,issued","rows":2}
+          url="https://api.crossref.org/works?"+urllib.parse.urlencode(params)
+          for i in range(3):
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"ezraxyu-public-website-metadata/1.0","Accept":"application/json"}),timeout=20) as res:
+                      assert urllib.parse.urlparse(res.geturl()).hostname=="api.crossref.org"
+                      data=json.load(res)
+                  break
+              except OSError:
+                  if i==2: raise
+                  time.sleep(2**i)
+          def norm(s):
+              return "".join(c for c in unicodedata.normalize("NFKC",html.unescape(s)).casefold() if c.isalnum())
+          items=data["message"]["items"]
+          assert len(items)==1 and items[0]["DOI"].lower()==doi
+          item=items[0]
+          assert set(item)<=set(params["select"].split(","))
+          assert any(norm(t)==norm(row["title"]) for t in item["title"]), "Exact title mismatch"
+          assert item["issued"]["date-parts"][0][0]==row["year"]
+          authors=[" ".join(str(a.get(k) or "").strip() for k in ("given","family")).strip() for a in item["author"]]
+          assert len(authors)==6 and all(authors)
+          print("VERIFIED_FINAL_METADATA "+json.dumps({"doi":doi,"authors":authors,"year":row["year"],"abstract_fields":0},ensure_ascii=True))
+          PY
