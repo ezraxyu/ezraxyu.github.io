@@ -268,8 +268,13 @@ footer { border-top: 1px solid var(--line); display: flex; justify-content: spac
   .digest-actions, .digest-pager { gap: .2rem 1.25rem; }
   footer { flex-wrap: wrap; }
 }
+.cv-print-header { display: none; }
 @media print {
   body { color: black; background: white; font-size: 11pt; }
+  .academic-main .cv-print-header { display: block; color: #000; border-bottom: 1px solid #999; padding-bottom: .65rem; margin-bottom: 1rem; break-inside: avoid; }
+  .cv-print-header .cv-print-name { font: 22pt/1.2 var(--serif); margin-bottom: .25rem; }
+  .cv-print-header p { margin: 0; font: 11pt/1.45 var(--sans); }
+  .cv-print-header a { color: #000; text-decoration: none; }
   .wrap { width: 100%; }
   .mast, .skip, footer, .breadcrumb, .digest-toc, .digest-year-nav, .digest-actions, .digest-pager { display: none; }
   main { margin: 0; }
@@ -548,7 +553,7 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 /* Compact public Digest archive: one linked month per row, divided by year. */
 [data-digest-view="archive"] .digest-archive-year { margin-top: 1rem; padding-top: .75rem; }
 [data-digest-view="archive"] .digest-archive-year:first-of-type { border-top: 0; padding-top: 0; }
-[data-digest-view="archive"] .digest-archive-year h3 { font: 1.25rem/1.35 var(--serif); margin: 0 0 .35rem; }
+[data-digest-view="archive"] .digest-archive-year > h2.year { font: 1.25rem/1.35 var(--serif); margin: 0 0 .35rem; }
 [data-digest-view="archive"] .digest-archive-year .digest-list { margin: 0; }
 [data-digest-view="archive"] .digest-archive-year .digest-list li { margin: 0; padding: 0; border: 0; }
 [data-digest-view="archive"] .digest-archive-year .work-title { display: inline-block; padding-block: .22rem; font-size: 1rem; text-decoration: none; }
@@ -715,7 +720,9 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .feedback-main > h1 { font: normal clamp(1.65rem, 3.2vw, 2.1rem)/1.28 var(--serif); letter-spacing: -.025em; margin-bottom: .65rem; text-align: left; }
 .feedback-main > .lede { font: 1.0625rem/1.68 var(--sans); color: var(--muted); margin-top: 0; }
 @media screen {
-  .ris-about-main > .ris-method-note > p, .ris-about-main .ris-dedicated-roadmap > .ris-timeline { margin-inline-start: var(--academic-inset); }
+  .ris-about-main > .ris-method-note > p,
+  .ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul,
+  .ris-about-main .ris-dedicated-roadmap > .ris-timeline { margin-inline-start: var(--academic-inset); }
 }
 
 /* Homepage uses the same reading hierarchy as the academic sections. */
@@ -731,8 +738,9 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 
 /* About-page methodology footnotes: native modal and theme-aware controls. */
 .ris-about-main .ris-footnote-trigger {
-  display: inline;
-  padding: 0; margin: 0; border: 0; background: transparent;
+  display: inline-block; box-sizing: content-box;
+  min-inline-size: 8px; min-block-size: 16px;
+  padding: 4px 8px; margin: -4px -8px; border: 0; background: transparent;
   color: var(--accent); font: 600 1rem/1 var(--sans); vertical-align: baseline;
   text-decoration: none; text-underline-offset: .12em; cursor: pointer;
 }
