@@ -56,6 +56,40 @@ button:hover{background:#284538}
 #ris-scientific-inventory>label{display:inline-flex;vertical-align:top;width:min(100%,13rem);margin:.35rem .5rem .35rem 0}
 #ris-scientific-inventory select{min-width:0;max-width:100%}
 .publication-assessment{margin-top:.65rem;font-size:.9rem}
+@media (prefers-color-scheme: dark) {
+  /* The embedding page owns explicit light/dark choices. */
+  :root:not([data-site-appearance]) {
+    color-scheme: dark;
+    --ris-dark-bg: #19231f;
+    --ris-dark-text: #f0eee7;
+    --ris-dark-muted: #becbc2;
+    --ris-dark-surface: #26332d;
+    --ris-dark-border: #53655c;
+    --ris-dark-accent: #a9d0b7;
+    --ris-dark-accent-hover: #c6e1d0;
+    background: var(--ris-dark-bg);
+  }
+  :root:not([data-site-appearance]) body { background: var(--ris-dark-bg); color: var(--ris-dark-text); }
+  :root:not([data-site-appearance]) a, :root:not([data-site-appearance]) a:visited,
+  :root:not([data-site-appearance]) .card h2 a { color: var(--ris-dark-accent); }
+  :root:not([data-site-appearance]) .meta-note, :root:not([data-site-appearance]) .bibliographic,
+  :root:not([data-site-appearance]) label, :root:not([data-site-appearance]) .summary-bar,
+  :root:not([data-site-appearance]) .line, :root:not([data-site-appearance]) .empty { color: var(--ris-dark-muted); }
+  :root:not([data-site-appearance]) input, :root:not([data-site-appearance]) select,
+  :root:not([data-site-appearance]) .card { background: var(--ris-dark-surface); color: var(--ris-dark-text); border-color: var(--ris-dark-border); }
+  :root:not([data-site-appearance]) input::placeholder { color: var(--ris-dark-muted); }
+  :root:not([data-site-appearance]) button { background: var(--ris-dark-accent); color: var(--ris-dark-bg); }
+  :root:not([data-site-appearance]) button:hover { background: var(--ris-dark-accent-hover); }
+  :root:not([data-site-appearance]) button:disabled { opacity: .5; cursor: default; }
+  :root:not([data-site-appearance]) .badge { background: #35443c; color: #e0e9e2; border-color: var(--ris-dark-border); }
+  :root:not([data-site-appearance]) .badge-canonical { background: #254938; color: #bbebcd; border-color: #6b9b7e; }
+  :root:not([data-site-appearance]) .badge-preliminary { background: #293f50; color: #c9e4f8; border-color: #7394ae; }
+  :root:not([data-site-appearance]) .badge-uncertain { background: #50442b; color: #f3dfa1; border-color: #a99555; }
+  :root:not([data-site-appearance]) .badge-stale, :root:not([data-site-appearance]) .badge-revoked { background: #522f31; color: #ffd2d2; border-color: #b67c7c; }
+  :root:not([data-site-appearance]) .empty, :root:not([data-site-appearance]) header,
+  :root:not([data-site-appearance]) .meta-sources { border-color: var(--ris-dark-border); }
+  :root:not([data-site-appearance]) :focus-visible { outline: 3px solid var(--ris-dark-accent); outline-offset: 3px; }
+}
 </style>
 </head>
 <body>
