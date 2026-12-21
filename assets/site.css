@@ -708,7 +708,7 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 
 /* Consistent section rhythm on the RIS information and feedback pages. */
 .ris-about-main > .ris-method-note { margin-top: 1.85rem; padding: 0; border-left: 0; }
-.ris-about-main > .ris-method-note p { font: 1rem/1.65 var(--sans); color: var(--ink); }
+.ris-about-main > .ris-method-note p { color: var(--ink); }
 .ris-about-main > .ris-dedicated-roadmap { margin-top: 1.85rem; }
 .ris-about-main .ris-dedicated-roadmap .ris-stage h3 { font: 600 1.06rem/1.45 var(--sans); }
 .ris-about-main .ris-dedicated-roadmap .ris-stage p { font: .98rem/1.6 var(--sans); }
@@ -731,11 +731,12 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 
 /* About-page methodology footnotes: native modal and theme-aware controls. */
 .ris-about-main .ris-footnote-trigger {
-  display: inline-block; min-inline-size: 24px; min-block-size: 24px;
-  padding: 0 .15rem; margin: 0; border: 0; background: transparent;
+  display: inline;
+  padding: 0; margin: 0; border: 0; background: transparent;
   color: var(--accent); font: 600 1rem/1 var(--sans); vertical-align: baseline;
-  text-decoration: underline; text-underline-offset: .12em; cursor: pointer;
+  text-decoration: none; text-underline-offset: .12em; cursor: pointer;
 }
+.ris-about-main .ris-footnote-trigger:hover { text-decoration: underline; }
 .ris-about-main .ris-footnote-trigger:focus-visible,
 .ris-about-main .ris-footnote-close:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
