@@ -781,6 +781,3 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 .ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul > li > a:hover {
   text-decoration: underline;
 }
-.ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul > li > a + .ris-footnote-trigger {
-  margin-inline-start: .12em;
-}
