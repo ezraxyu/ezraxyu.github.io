@@ -7,7 +7,7 @@
   <meta name="description" content="Scientific purpose, methodology, workflow and capabilities of the Research Intelligence System.">
   <link rel="canonical" href="https://ezraxyu.com/digest/about/">
   <script src="../../assets/site.js?v=wd1-ris-pages-20261215"></script>
-  <link rel="stylesheet" href="../../assets/site.css?v=site-20261220-2c8ae4d">
+  <link rel="stylesheet" href="../../assets/site.css?v=site-20261221-0b5176d">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Research Intelligence System | Ezra Yu">
   <meta property="og:description" content="Scientific purpose, methodology, workflow and capabilities of the Research Intelligence System.">
@@ -61,10 +61,53 @@
 </section>
 <section class="ris-method-note" aria-labelledby="filter-methodology">
   <h2 id="filter-methodology">Filter Definitions &amp; Methodology</h2>
-  <p>Explorer categories adapt <a href="https://healthdata.org/gbd">GBD</a> cause and risk-factor groupings, <a href="https://www.who.int/standards/classifications/classification-of-diseases/">WHO ICD-11</a>, and <a href="https://www.nlm.nih.gov/mesh/pubtypes.html">NLM publication types</a>; they are not formal codes.</p>
-  <p>Verified CC BY/CC0 abstracts undergo full-abstract screening; other records use only titles, PubMed MeSH and publication types. Restricted abstracts are not sent to external AI. Unspecified indicates insufficient evidence in the available abstract or metadata; untagged records may not yet have been screened. Neither implies irrelevance or lower quality.</p>
-  <p>Additional records not classified by automated pipelines may carry tags manually curated by Ezra Yu.</p>
+  <p>Filters use broad discovery categories<button type="button" class="ris-footnote-trigger" data-footnote="ris-footnote-1" aria-label="Footnote 1: Taxonomy and sources" aria-haspopup="dialog" aria-controls="ris-footnote-1">¹</button>. Tags identify their automated or human-curated provenance<button type="button" class="ris-footnote-trigger" data-footnote="ris-footnote-2" aria-label="Footnote 2: Provenance and AI disclosure" aria-haspopup="dialog" aria-controls="ris-footnote-2">²</button>; some records remain untagged<button type="button" class="ris-footnote-trigger" data-footnote="ris-footnote-3" aria-label="Footnote 3: Why some records are untagged" aria-haspopup="dialog" aria-controls="ris-footnote-3">³</button>.</p>
+  <dialog class="ris-footnote-dialog" id="ris-footnote-1" aria-labelledby="ris-footnote-title-1">
+    <form method="dialog"><button type="submit" class="ris-footnote-close" aria-label="Close taxonomy and sources" autofocus>×</button></form>
+    <h3 id="ris-footnote-title-1">1. Taxonomy &amp; sources</h3>
+    <p>Explorer categories are broad discovery groupings adapted from <a href="https://healthdata.org/gbd">GBD</a> cause and risk-factor groupings, <a href="https://www.who.int/standards/classifications/classification-of-diseases/">WHO ICD-11</a>, and <a href="https://www.nlm.nih.gov/mesh/pubtypes.html">NLM publication types</a> and <a href="https://www.nlm.nih.gov/mesh/meshhome.html">MeSH</a>. They are RIS-specific groupings, not formal classification codes.</p>
+  </dialog>
+  <dialog class="ris-footnote-dialog" id="ris-footnote-2" aria-labelledby="ris-footnote-title-2">
+    <form method="dialog"><button type="submit" class="ris-footnote-close" aria-label="Close provenance and AI disclosure" autofocus>×</button></form>
+    <h3 id="ris-footnote-title-2">2. Provenance &amp; AI disclosure</h3>
+    <p>Automated tags use verified CC BY/CC0 full abstracts or public titles, PubMed MeSH and publication types only. Restricted abstracts are not sent to external AI.</p>
+    <p>Additional records not classified by automated pipelines may carry tags manually curated by Ezra Yu. These are labelled human-curated. Automated tags support discovery, not a formal systematic review or risk-of-bias appraisal.</p>
+  </dialog>
+  <dialog class="ris-footnote-dialog" id="ris-footnote-3" aria-labelledby="ris-footnote-title-3">
+    <form method="dialog"><button type="submit" class="ris-footnote-close" aria-label="Close untagged-record explanation" autofocus>×</button></form>
+    <h3 id="ris-footnote-title-3">3. Why some records are untagged</h3>
+    <p><strong>No supported tags:</strong> Available evidence is insufficient for a supported classification. Unspecified likewise indicates insufficient evidence for that filter.</p>
+    <p><strong>Ineligible non-PMID records:</strong> Entries such as preprints, peer-review reports and conference abstracts may not qualify for the screening pipeline.</p>
+    <p><strong>Held or excluded records:</strong> Source identity, version, publication status or scope may prevent classification or release. Some records have not yet been screened. None of these statuses implies irrelevance or lower quality.</p>
+  </dialog>
 </section>
+<script>
+(() => {
+  const section = document.getElementById('filter-methodology').closest('section');
+  section.querySelectorAll('[data-footnote]').forEach(trigger => {
+    const dialog = document.getElementById(trigger.dataset.footnote);
+    let outsidePress = false;
+    const outside = event => {
+      const bounds = dialog.getBoundingClientRect();
+      return event.target === dialog && (event.clientX < bounds.left ||
+        event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
+    };
+    trigger.addEventListener('click', () => {
+      if (!dialog.open) dialog.showModal();
+    });
+    dialog.addEventListener('pointerdown', event => { outsidePress = outside(event); });
+    dialog.addEventListener('pointercancel', () => { outsidePress = false; });
+    dialog.addEventListener('click', event => {
+      if (outsidePress && outside(event)) dialog.close();
+      outsidePress = false;
+    });
+    dialog.addEventListener('close', () => {
+      outsidePress = false;
+      trigger.focus({ preventScroll: true });
+    });
+  });
+})();
+</script>
 <section class="block ris-feedback" aria-labelledby="feedback-contributions">
   <h2 id="feedback-contributions">Feedback &amp; Contributions</h2>
   <div><p>Suggestions regarding literature coverage, methodological approaches, evidence interpretation and potential improvements to RIS are welcomed.</p>
