@@ -763,3 +763,24 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
   font: 1.5rem/1 var(--sans); cursor: pointer;
 }
 .ris-about-main .ris-footnote-close:hover { background: var(--highlight); }
+
+/* About capabilities: spacious, readable bullets without affecting filter methodology. */
+.ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul {
+  margin-block: 1rem 0;
+  color: var(--ink);
+}
+.ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul > li {
+  color: var(--ink);
+}
+.ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul > li + li {
+  margin-top: .9rem;
+}
+.ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul > li > a {
+  text-decoration: none;
+}
+.ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul > li > a:hover {
+  text-decoration: underline;
+}
+.ris-about-main > .ris-method-note[aria-labelledby="ris-capabilities-title"] > ul > li > a + .ris-footnote-trigger {
+  margin-inline-start: .12em;
+}
