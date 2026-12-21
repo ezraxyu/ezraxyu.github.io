@@ -986,7 +986,7 @@ function alignEmbeddedExplorer(root) {
         :focus-visible { outline: 2px solid #315b47; outline-offset: 3px; }
         .controls > *, .controls input, .controls select { min-width: 0; max-width: 100%; }
         .controls input, .controls select { width: 100%; height: 40px; }
-        .controls #clear { width: auto; min-width: 0; height: 40px; justify-self: end; align-self: end; padding: 0 .85rem; white-space: nowrap; }
+        .controls #clear { width: auto; min-width: 0; height: 40px; font-size: .84rem; justify-self: end; align-self: end; padding: 0 .85rem; white-space: nowrap; }
         :root[data-site-appearance="dark"] { color-scheme: dark; background: #19231f; }
         :root[data-site-appearance="dark"] body { background: #19231f; color: #f0eee7; }
         :root[data-site-appearance="dark"] a, :root[data-site-appearance="dark"] a:visited,
