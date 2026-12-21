@@ -414,7 +414,7 @@ async function initArchive(root) {
         );
         nodes.push(
           el('section', { className: 'block digest-archive-year', 'aria-labelledby': headingId }, [
-            el('h3', { id: headingId, className: 'year', text: year }),
+            el('h2', { id: headingId, className: 'year', text: year }),
             el('div', {}, [list]),
           ]),
         );
@@ -1011,7 +1011,7 @@ function alignEmbeddedExplorer(root) {
         .ris-explorer-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; margin: .75rem 0 1rem; }
         .ris-explorer-toolbar .summary-bar { margin: 0; }
         #public-pages, #ris-explorer-pager { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; font-size: .84rem; }
-        #public-pages button, #ris-explorer-pager button { padding: .35rem .65rem; min-height: 36px; }
+        #public-pages button, #ris-explorer-pager button { box-sizing: border-box; padding: .35rem .65rem; min-height: 40px; height: 40px; font-size: .84rem; }
         #public-pages button:disabled, #ris-explorer-pager button:disabled { opacity: .5; cursor: default; }
         #public-pages[hidden], #ris-explorer-pager[hidden], .card[hidden] { display: none; }
         /* Keep advanced result-set facets on the standalone catalogue only. */
@@ -1063,7 +1063,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (view === 'home') {
     initHomepage(viewRoot);
   } else if (view === 'archive') {
-    const legacy = {'#literature-explorer': '/digest/explorer/', '#explorer-heading': '/digest/explorer/', '#methodological-note': '/digest/about/#methodological-note', '#ris-roadmap-title': '/digest/about/#ris-roadmap-title', '#feedback-contributions': '/digest/about/#feedback-contributions'};
+    const legacy = {'#literature-explorer': '/digest/explorer/', '#explorer-heading': '/digest/explorer/', '#methodological-note': '/digest/about/#ris-capabilities-title', '#ris-roadmap-title': '/digest/about/#filter-methodology', '#feedback-contributions': '/digest/about/#feedback-contributions'};
     if (Object.prototype.hasOwnProperty.call(legacy, window.location.hash)) { window.location.replace(legacy[window.location.hash]); return; }
     initArchive(viewRoot);
   } else if (view === 'explorer') {
