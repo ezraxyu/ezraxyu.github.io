@@ -206,7 +206,6 @@ button:hover{background:#284538}
                 yearEl, (a, b) => Number(b[0]) - Number(a[0]));
   }
 
-  const assessmentSection = document.getElementById('ris-scientific-inventory');
   const exposureEl = document.getElementById('ris-evidence-exposure');
   const methodEl = document.getElementById('ris-evidence-method');
   const outcomeEl = document.getElementById('ris-evidence-outcome');
@@ -221,7 +220,6 @@ button:hover{background:#284538}
     if (!assessments.has(assessmentId)) assessments.set(assessmentId, []);
     assessments.get(assessmentId).push(row.dataset);
   }
-  const isPreliminaryAssessment = assessmentSection.dataset.assessmentTier === 'preliminary';
 
   function matchesAssessment(pair) {
     if (pair.assessmentTags) {
@@ -260,12 +258,6 @@ button:hover{background:#284538}
     const summary = document.createElement('summary');
     summary.textContent = 'Scientific assessment';
     details.appendChild(summary);
-    const note = document.createElement('p');
-    note.className = 'line';
-    note.textContent = isPreliminaryAssessment
-      ? 'AI-assisted preliminary classification; not independently human-validated.'
-      : 'Approved classification for literature discovery.';
-    details.appendChild(note);
     const list = document.createElement('ul');
     for (const pair of pairs) {
       const line = document.createElement('li');
