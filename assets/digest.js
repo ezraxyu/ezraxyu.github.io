@@ -353,7 +353,7 @@ async function initHomepage(root) {
 }
 
 function buildArchiveListItem(issue, base) {
-  const counts = issue.nativeEntry ? issue.overview : issue.editorialSnapshot ? 'Catalogue snapshot' : null;
+  const counts = issue.nativeEntry || issue.editorialSnapshot ? issue.overview : null;
   const row = el('li', { className: 'digest-archive-entry' }, [
     el('div', { className: 'digest-archive-entry-header' }, [
       el('a', { className: 'work-title', href: resolveIssueHref(base, issue), text: formatDisplayDate(issue) }),
@@ -388,7 +388,10 @@ async function initArchive(root) {
     const month = link.getAttribute('data-editorial-month');
     const url = link.getAttribute('href');
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || url !== `${base}/${month}/`) return [];
-    return [{ date: month, slug: month, url, editorialSnapshot: true }];
+    const row = link.closest('li');
+    const overview = row?.querySelector('.digest-archive-counts')?.textContent.trim() || '';
+    const theme = row?.querySelector('.digest-archive-themes')?.textContent.trim() || '';
+    return [{ date: month, slug: month, url, editorialSnapshot: true, overview, themes: theme ? [theme] : [] }];
   });
 
   try {
