@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#315b47"/><path d="M13 18h20v5H19v7h12v5H19v7h14v5H13zM36 18h6l7 13 7-13h6L52 37v10h-6V37z" fill="#fff" transform="translate(1 0) scale(.91 1)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">EY</title>
+  <style>
+    .monogram { fill: #315b47; }
+    @media (prefers-color-scheme: dark) {
+      .monogram { fill: #a9d0b7; }
+    }
+  </style>
+  <path class="monogram" d="M4 13H29V22H27L25 16H12V30H20L22 25H24V38H22L20 33H12V48H25L28 41H30L29 51H4V48H7V16H4Z M31 13H44V16H40L49 31L57 16H53V13H62V16H60L50 34V48H56V51H40V48H45V34L34 16H31Z"/>
+</svg>
