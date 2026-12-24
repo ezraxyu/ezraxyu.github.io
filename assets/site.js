@@ -17,6 +17,12 @@
   }
   function initialize() {
     apply(choice);
+    for (const link of document.querySelectorAll('[data-email-contact]')) {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        window.location.href = 'mailto:' + ['ezraxyu', 'student.ubc.ca'].join('@');
+      });
+    }
     for (const menu of document.querySelectorAll('.ris-nav')) {
       document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false; });
       menu.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); event.preventDefault(); } });
