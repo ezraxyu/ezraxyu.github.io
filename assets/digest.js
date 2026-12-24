@@ -353,7 +353,7 @@ async function initHomepage(root) {
 }
 
 function buildArchiveListItem(issue, base) {
-  const counts = issue.nativeEntry ? issue.overview : null;
+  const counts = issue.nativeEntry ? issue.overview : issue.editorialSnapshot ? 'Catalogue snapshot' : null;
   const row = el('li', { className: 'digest-archive-entry' }, [
     el('div', { className: 'digest-archive-entry-header' }, [
       el('a', { className: 'work-title', href: resolveIssueHref(base, issue), text: formatDisplayDate(issue) }),
@@ -382,8 +382,19 @@ async function initArchive(root) {
   if (!container) return;
   const base = root.getAttribute('data-digest-base') || '.';
 
+  // Editorial snapshots are explicit static archive links, not signed issues.
+  // A later signed issue for the same month takes precedence.
+  const editorial = Array.from(container.querySelectorAll('a[data-editorial-month]')).flatMap(link => {
+    const month = link.getAttribute('data-editorial-month');
+    const url = link.getAttribute('href');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || url !== `${base}/${month}/`) return [];
+    return [{ date: month, slug: month, url, editorialSnapshot: true }];
+  });
+
   try {
-    const issues = await loadPublishedIssues(base);
+    const published = await loadPublishedIssues(base);
+    const months = new Set(published.map(issue => issue.date));
+    const issues = sortIssuesDescending([...published, ...editorial.filter(issue => !months.has(issue.date))]);
 
     if (issues.length > 0) {
       const byYear = new Map();
@@ -435,17 +446,8 @@ async function initArchive(root) {
       ]),
     );
   } catch {
-    container.replaceChildren(
-      el('section', { className: 'block', 'aria-labelledby': 'archive-unavailable' }, [
-        el('h2', { id: 'archive-unavailable', text: 'Archive' }),
-        el('div', {}, [
-          el('p', {
-            className: 'digest-empty',
-            text: 'Unable to load the Research Digest index right now. Please try refreshing the page.',
-          }),
-        ]),
-      ]),
-    );
+    // Preserve the static archive links, including the editorial snapshot,
+    // when the published index is unavailable.
   }
 }
 
