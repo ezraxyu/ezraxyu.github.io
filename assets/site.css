@@ -4,11 +4,11 @@
   --paper: #faf9f6;
   --ink: #202b26;
   --muted: #4e5b54;
-  --accent: #315b47;
+  --accent: #2d6a52;
   --line: #cdd1c8;
   --surface: #fff;
   --accent-contrast: #fff;
-  --highlight: rgba(49,91,71,.045);
+  --highlight: rgba(45,106,82,.045);
   --serif: Georgia, "Times New Roman", serif;
   --sans: "Segoe UI", Arial, sans-serif;
 }
