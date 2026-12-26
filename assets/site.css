@@ -797,3 +797,29 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
 /* Contact icon uses the existing theme link color and visible focus outline. */
 .footer-details .email-contact { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; vertical-align: middle; }
 .footer-details .email-contact:hover { color: var(--ink); }
+
+/* Shared screen reading typography, aligned with the homepage body.
+   Keep compact dates, counts, controls and print styles distinct. */
+@media screen {
+  .research-main .topic p,
+  .ris-about-main > .ris-method-note > p,
+  .ris-about-main > .ris-method-note > ul,
+  .ris-about-main .ris-dedicated-roadmap .ris-stage p,
+  .home-main .research-progress-topic > p,
+  main[data-digest-view="archive"],
+  [data-digest-view="archive"] .digest-summary,
+  [data-digest-view="archive"] .digest-archive-themes {
+    font-size: 1.0625rem;
+    line-height: 1.68;
+    font-family: var(--sans);
+  }
+  [data-digest-view="archive"] .digest-archive-year .work-title {
+    font-size: 1.0625rem;
+  }
+  .digest-article .block p,
+  .digest-cycle-pulse,
+  .digest-theme-highlights li,
+  .digest-paper-bullets li {
+    line-height: 1.68;
+  }
+}
