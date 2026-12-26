@@ -823,3 +823,76 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
     line-height: 1.68;
   }
 }
+
+/* Inter 4.1 (SIL OFL 1.1), self-hosted; licence in assets/fonts/Inter-LICENSE.txt. */
+@font-face {
+  font-family: Inter;
+  src: url("./fonts/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("./fonts/InterVariable-Italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Single-typeface screen typography for current public pages.
+   Opt-in leaves signed historical pages and the CV's original print rules intact. */
+@media screen {
+  body.site-typography {
+    --sans: Inter, system-ui, sans-serif;
+    --serif: var(--sans);
+    font: 1.0625rem/1.68 var(--sans);
+  }
+  .site-typography h1,
+  .site-typography .hero h1,
+  .site-typography .inner-main.ris-main > h1,
+  .site-typography [data-digest-view="archive"] h1,
+  .site-typography [data-digest-view="issue"] .digest-title,
+  .site-typography .feedback-main > h1 {
+    font: 600 clamp(1.5rem, 3vw, 1.75rem)/1.3 var(--sans);
+    letter-spacing: -.02em;
+  }
+  .site-typography h2,
+  .site-typography [data-digest-view="archive"] .block h2,
+  .site-typography .ris-digest-section > h2,
+  .site-typography .ris-explorer-section > h2 {
+    font: 600 1.375rem/1.35 var(--sans);
+    letter-spacing: -.015em;
+  }
+  .site-typography [data-digest-view="archive"] .digest-archive-year > h2.year {
+    font: 600 1.25rem/1.35 var(--sans);
+  }
+  .site-typography h3,
+  .site-typography .topic h3,
+  .site-typography .digest-article .topic h3,
+  .site-typography .digest-highlights h3,
+  .site-typography .ris-dedicated-roadmap .ris-stage h3 {
+    font: 600 1.0625rem/1.45 var(--sans);
+    letter-spacing: 0;
+  }
+  .site-typography .academic-main section[aria-labelledby^="year-"] h3 {
+    font: 600 .98rem/1.55 var(--sans);
+  }
+  .site-typography .brand {
+    font: 600 1.125rem/1.3 var(--sans);
+    letter-spacing: -.015em;
+  }
+  .site-typography .research-identity {
+    font: 400 1.0625rem/1.55 var(--sans);
+  }
+  .site-typography .mast nav a,
+  .site-typography .ris-nav summary {
+    font-size: .9375rem;
+    font-weight: 500;
+  }
+  .site-typography .mast nav a[aria-current="page"],
+  .site-typography .mast nav a[aria-current="location"],
+  .site-typography .ris-nav[data-current] summary {
+    font-weight: 600;
+  }
+}
