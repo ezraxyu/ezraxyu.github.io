@@ -40,16 +40,16 @@
           "source_id": "pmid:43083562",
           "heading": "PAH exposure and salivary biomarkers in children",
           "question": "How do salivary lactoferrin and sIgA relate to polycyclic aromatic hydrocarbon (PAH) exposure among children in an e-waste recycling area?",
-          "method": "The public Digest does not specify the study design or model; its evidence mode was a licensed abstract.",
-          "takeaway": "Preliminary screening identified the study, but the cleared Digest does not report the direction or magnitude of an association.",
-          "limitation": "AI-assisted screening was not independently human-reference validated; domain classifications remain uncertain and do not constitute autonomous canonical corpus admission."
+          "method": "The released licensed-abstract summary does not specify the study design or statistical model.",
+          "takeaway": "Lactoferrin and sIgA were examined in relation to PAH exposure; the released summary does not report the direction or magnitude of the association.",
+          "limitation": "Preliminary AI-assisted screening has not been independently validated; its domain classifications remain uncertain."
         }
       ],
       "relevance": "My research themes include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. The study provides context for exposure and biomarker assessment; it does not establish direct lung cancer or spatial-modeling evidence.",
       "themeSummaries": [
         {
           "heading": "Polycyclic Aromatic Hydrocarbon Exposure and Salivary Biomarkers in Children",
-          "summary": "Preliminary screening identifies salivary lactoferrin and sIgA as biomarkers examined in relation to PAH exposure in an e-waste setting. The cleared Digest does not report the direction or magnitude of an association."
+          "summary": "This study links environmental exposure assessment with salivary immune biomarkers in children, offering methodological context for studying biological responses rather than disease incidence."
         }
       ]
     }

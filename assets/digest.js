@@ -82,6 +82,8 @@ function formatIssueLabel(issue) {
 function resolveIssueHref(base, issue) {
   const custom = safeHref(issue?.url);
   if (custom) return custom;
+  // Signed native issues have one public, canonical month URL.
+  if (issue?.nativeEntry && /^\d{4}-(0[1-9]|1[0-2])$/.test(issue.date)) return `${base}/${issue.date}/`;
   const slug = isValidSlug(issue?.slug) ? issue.slug : '';
   return `${base}/issue/?id=${encodeURIComponent(slug)}`;
 }
@@ -255,7 +257,6 @@ function adaptNativeIssue(raw, entry) {
     cyclePulse: `${count} selected ${count === 1 ? 'publication' : 'publications'} in ${sections.length} ${sections.length === 1 ? 'research theme' : 'research themes'}.`,
     paperBriefs: references.map(ref => ({ heading: ref.title, source: ref })),
     briefingComplete: false,
-    originalIssueHref: `../${raw.month}/`,
     researchRelevance: 'My research interests include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. The featured studies may offer methodological or contextual insights; they do not necessarily provide direct evidence across all three themes.' };
 }
 
@@ -310,7 +311,7 @@ async function loadNativeIssueBriefing(entry, dataPath) {
   try {
     const [buffer, collection] = await Promise.all([
       globalThis.crypto.subtle.digest('SHA-256', bytes),
-      fetchJson('../../assets/digest-briefings.json?v=digest-theme-briefing-20261227'),
+      fetchJson('/assets/digest-briefings.json?v=digest-one-page-20261227'),
     ]);
     const hash = Array.from(new Uint8Array(buffer), value => value.toString(16).padStart(2, '0')).join('');
     return applyPresentationBriefing(issue, raw, collection, hash);
@@ -826,6 +827,29 @@ function renderIssueUnavailable(container, archiveHref, isForthcoming) {
   );
 }
 
+// Render the reviewed presentation at the original signed month's canonical URL.
+// The legacy HTML remains available to non-JavaScript readers and on fetch failure.
+export async function renderNativeMonthlyDigest(main, month) {
+  if (!main || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return false;
+  const issues = await loadPublishedIssues('/digest');
+  const index = issues.findIndex(item => item.nativeEntry && item.date === month);
+  if (index === -1) return false;
+  const entry = issues[index];
+  const issue = await loadNativeIssueBriefing(entry, `/digest/${entry.dataPath}`);
+  // If the reviewed presentation cannot be verified, preserve the signed HTML.
+  if (!issue.briefingComplete) return false;
+  const next = index > 0 ? issues[index - 1] : null;
+  const editorialDecember = month === '2026-11' && !issues.some(item => item.date === '2026-12')
+    ? { date: '2026-12', slug: '2026-12', url: '/digest/2026-12/' } : null;
+  renderIssueDocument(main, issue, {
+    archiveHref: '/digest/',
+    issueBase: '/digest',
+    nextIssue: editorialDecember && (!next || next.date > editorialDecember.date) ? editorialDecember : next,
+    prevIssue: index < issues.length - 1 ? issues[index + 1] : null,
+  });
+  return true;
+}
+
 async function initProductionIssue(root) {
   const container = root.querySelector('#digest-issue-content');
   if (!container) return;
@@ -855,12 +879,15 @@ async function initProductionIssue(root) {
     }
 
     const entry = issues[targetIndex];
+    if (entry.nativeEntry) {
+      // Compatibility route only: render the briefing at the canonical month URL.
+      window.location.replace(resolveIssueHref('..', entry));
+      return;
+    }
     const dataPath = entry.dataPath
       ? `../${entry.dataPath.replace(/^\.?\//, '')}`
       : `../data/issues/${entry.slug}.json`;
-    const issue = entry.nativeEntry
-      ? await loadNativeIssueBriefing(entry, dataPath)
-      : await fetchJson(dataPath);
+    const issue = await fetchJson(dataPath);
 
     renderIssueDocument(container, issue, {
       archiveHref: '../',
