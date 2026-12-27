@@ -268,20 +268,37 @@ function applyPresentationBriefing(issue, raw, collection, issueHash) {
   const brief = matching[0];
   const validText = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 600;
   if (!validText(brief.cyclePulse) || !validText(brief.relevance) ||
-      !Array.isArray(brief.papers) || brief.papers.length !== raw.sources.length) return issue;
+      !Array.isArray(brief.papers) || brief.papers.length !== raw.sources.length ||
+      !Array.isArray(brief.themeSummaries) || brief.themeSummaries.length !== raw.themes.length) return issue;
   const byId = new Map(raw.sources.map((source, index) => [source.identifier, issue.references[index]]));
   const seen = new Set();
   const papers = [];
+  const paperById = new Map();
   for (const paper of brief.papers) {
     if (!paper || !byId.has(paper.source_id) || seen.has(paper.source_id) ||
-        ![paper.heading, paper.question, paper.method, paper.takeaway].every(validText) ||
-        (paper.limitation !== undefined && !validText(paper.limitation))) return issue;
+        ![paper.heading, paper.question, paper.method, paper.takeaway, paper.limitation].every(validText)) return issue;
     seen.add(paper.source_id);
-    papers.push({ heading: paper.heading, question: paper.question, method: paper.method,
-      takeaway: paper.takeaway, limitation: paper.limitation, source: byId.get(paper.source_id) });
+    const item = { heading: paper.heading, question: paper.question, method: paper.method,
+      takeaway: paper.takeaway, limitation: paper.limitation, source: byId.get(paper.source_id) };
+    papers.push(item);
+    paperById.set(paper.source_id, item);
   }
-  return { ...issue, cyclePulse: brief.cyclePulse, paperBriefs: papers, researchRelevance: brief.relevance,
-    briefingComplete: true, sections: [] };
+  // Group the reviewed paper briefs by the source IDs in each signed theme.
+  // Never infer membership from titles or generate missing scientific claims.
+  const assigned = new Set();
+  const briefingThemes = [];
+  for (const [index, theme] of raw.themes.entries()) {
+    const summary = brief.themeSummaries[index];
+    if (!summary || summary.heading !== theme.heading || !validText(summary.summary) ||
+        new Set(theme.sources).size !== theme.sources.length ||
+        theme.sources.some(id => !paperById.has(id))) return issue;
+    theme.sources.forEach(id => assigned.add(id));
+    briefingThemes.push({ id: `theme-${index + 1}`, title: theme.heading, summary: summary.summary,
+      papers: theme.sources.map(id => paperById.get(id)) });
+  }
+  if (assigned.size !== raw.sources.length) return issue;
+  return { ...issue, cyclePulse: brief.cyclePulse, paperBriefs: papers, briefingThemes,
+    researchRelevance: brief.relevance, briefingComplete: true, sections: [] };
 }
 
 async function loadNativeIssueBriefing(entry, dataPath) {
@@ -293,7 +310,7 @@ async function loadNativeIssueBriefing(entry, dataPath) {
   try {
     const [buffer, collection] = await Promise.all([
       globalThis.crypto.subtle.digest('SHA-256', bytes),
-      fetchJson('../../assets/digest-briefings.json?v=ris-digest-briefing-20261218'),
+      fetchJson('../../assets/digest-briefings.json?v=digest-theme-briefing-20261227'),
     ]);
     const hash = Array.from(new Uint8Array(buffer), value => value.toString(16).padStart(2, '0')).join('');
     return applyPresentationBriefing(issue, raw, collection, hash);
@@ -454,6 +471,23 @@ async function initArchive(root) {
   }
 }
 
+// Keep links beside the concise paper headings and apply a single reading style.
+function renderPaperHighlight(paper, complete, headingTag = 'h4') {
+  const source = paper.source;
+  const sourceLink = el('a', { href: source.url, className: 'digest-paper-link',
+    'aria-label': `Read publication: ${source.title}`, text: '[Read paper]' });
+  const body = [el(headingTag, {}, [paper.heading, ' ', sourceLink])];
+  if (complete) {
+    body.push(el('ul', { className: 'digest-paper-bullets' }, [
+      el('li', {}, [el('strong', { text: 'Question: ' }), paper.question]),
+      el('li', {}, [el('strong', { text: 'Method/model: ' }), paper.method]),
+      el('li', {}, [el('strong', { text: 'Key takeaway: ' }), paper.takeaway]),
+      el('li', { className: 'digest-paper-limitation' }, [el('strong', { text: 'Limitation: ' }), paper.limitation]),
+    ]));
+  }
+  return el('article', { className: 'digest-paper' }, body);
+}
+
 function renderIssueDocument(container, issue, options = {}) {
   const { archiveHref = '../', prevIssue = null, nextIssue = null, issueBase = '..' } = options;
   const displayDate = formatDisplayDate(issue);
@@ -516,11 +550,14 @@ function renderIssueDocument(container, issue, options = {}) {
     metaParts.push(document.createTextNode(` \u00b7 Published ${publishedText}`));
   }
 
+  const groupedBrief = issue.briefingComplete && Array.isArray(issue.briefingThemes) && issue.briefingThemes.length > 0;
   const headerChildren = [
     el('p', { className: 'digest-meta' }, metaParts),
     el('h1', { className: 'digest-title', text: issue.title }),
     issue.cyclePulse
-      ? el('p', { className: 'digest-cycle-pulse' }, [el('strong', { text: 'Cycle pulse: ' }), issue.cyclePulse])
+      ? (!groupedBrief
+        ? el('p', { className: 'digest-cycle-pulse' }, [el('strong', { text: 'Cycle pulse: ' }), issue.cyclePulse])
+        : null)
       : buildThemesLine(issue.themes),
   ];
 
@@ -541,29 +578,21 @@ function renderIssueDocument(container, issue, options = {}) {
 
   fragments.push(el('header', { className: 'digest-header' }, headerChildren));
 
-  if (Array.isArray(issue.paperBriefs) && issue.paperBriefs.length > 0) {
-    const cards = issue.paperBriefs.map(paper => {
-      const source = paper.source;
-      const sourceLink = el('a', { href: source.url, className: 'digest-paper-link',
-        'aria-label': `Read publication: ${source.title}`, text: 'Read paper' });
-      const body = [el('h3', { text: paper.heading })];
-      if (issue.briefingComplete) {
-        const bullets = [
-          el('li', {}, [el('strong', { text: 'Question: ' }), paper.question]),
-          el('li', {}, [el('strong', { text: 'Method/model: ' }), paper.method]),
-          el('li', {}, [el('strong', { text: 'Key takeaway: ' }), paper.takeaway, ' ', sourceLink]),
-        ];
-        if (paper.limitation) bullets.push(el('li', { className: 'digest-paper-limitation' }, [
-          el('strong', { text: 'Limitation: ' }), paper.limitation,
-        ]));
-        body.push(el('ul', { className: 'digest-paper-bullets' }, bullets));
-      } else {
-        body.push(el('p', {}, [sourceLink]));
-      }
-      return el('article', { className: 'digest-paper' }, body);
-    });
+  if (groupedBrief) {
+    for (const theme of issue.briefingThemes) {
+      fragments.push(el('section', { className: 'block digest-theme-brief', 'aria-labelledby': theme.id }, [
+        el('h2', { id: theme.id, text: theme.title }),
+        el('div', {}, [
+          el('p', { className: 'digest-theme-summary', text: theme.summary }),
+          el('h3', { className: 'digest-paper-highlights', text: 'Paper highlights' }),
+          el('div', { className: 'digest-paper-list' }, theme.papers.map(paper => renderPaperHighlight(paper, true))),
+        ]),
+      ]));
+    }
+  } else if (Array.isArray(issue.paperBriefs) && issue.paperBriefs.length > 0) {
+    const cards = issue.paperBriefs.map(paper => renderPaperHighlight(paper, issue.briefingComplete, 'h3'));
     const body = el('div', { className: 'digest-paper-list' }, cards);
-    if (!issue.briefingComplete) body.append(el('p', { className: 'digest-paper-fallback' ,
+    if (!issue.briefingComplete) body.append(el('p', { className: 'digest-paper-fallback',
       text: 'Paper-specific questions, methods and findings have not been separately prepared for this issue; the cleared thematic highlights are shown below.' }));
     fragments.push(el('section', { className: 'block digest-paper-section', 'aria-labelledby': 'paper-highlights' }, [
       el('h2', { id: 'paper-highlights', text: 'Paper highlights' }), body,
@@ -744,12 +773,6 @@ function renderIssueDocument(container, issue, options = {}) {
         el('div', {}, [refList]),
       ]),
     );
-  }
-
-  if (issue.originalIssueHref) {
-    fragments.push(el('p', { className: 'digest-approved-source' }, [
-      el('a', { href: issue.originalIssueHref, text: 'Full approved issue and source details' }),
-    ]));
   }
 
   const neighborLinks = [];

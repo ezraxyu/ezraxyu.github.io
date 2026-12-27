@@ -23,7 +23,13 @@
           "limitation": "The design cannot establish whether tissue concentrations preceded PCOS or identify the exposure sources."
         }
       ],
-      "relevance": "My research themes include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. Comparing the direction of mixture-model results offers methodological context, but component rankings are study-specific; these findings cannot be pooled or transferred directly to area-level lung cancer risk models."
+      "relevance": "My research themes include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. Comparing the direction of mixture-model results offers methodological context, but component rankings are study-specific; these findings cannot be pooled or transferred directly to area-level lung cancer risk models.",
+      "themeSummaries": [
+        {
+          "heading": "Exposome and Bayesian methodology",
+          "summary": "Both studies reported positive metal-mixture associations using complementary methods, but component rankings and estimates depend on the population, biomarkers, outcomes and exposure windows studied. Neither study investigated lung cancer."
+        }
+      ]
     },
     {
       "month": "2026-10",
@@ -39,7 +45,13 @@
           "limitation": "AI-assisted screening was not independently human-reference validated; domain classifications remain uncertain and do not constitute autonomous canonical corpus admission."
         }
       ],
-      "relevance": "My research themes include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. The study provides context for exposure and biomarker assessment; it does not establish direct lung cancer or spatial-modeling evidence."
+      "relevance": "My research themes include environmental exposures, lung cancer epidemiology, and Bayesian spatial modeling. The study provides context for exposure and biomarker assessment; it does not establish direct lung cancer or spatial-modeling evidence.",
+      "themeSummaries": [
+        {
+          "heading": "Polycyclic Aromatic Hydrocarbon Exposure and Salivary Biomarkers in Children",
+          "summary": "Preliminary screening identifies salivary lactoferrin and sIgA as biomarkers examined in relation to PAH exposure in an e-waste setting. The cleared Digest does not report the direction or magnitude of an association."
+        }
+      ]
     }
   ]
 }
