@@ -900,3 +900,93 @@ footer.wrap { align-items: center; gap: .5rem 1rem; }
     font-weight: 600;
   }
 }
+
+/* Monthly Digest snapshots use the site's current presentation, not their legacy
+   inline type and colours. The structural selector also covers older signed
+   pages before the shared navigation enhancement runs. Publication text is unchanged. */
+@media screen {
+  :is(body.digest-monthly, body:has(> main > time[datetime])) {
+    --sans: Inter, system-ui, sans-serif;
+    --serif: var(--sans);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.68 var(--sans);
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) > header {
+    border-bottom: 0;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) > header:not(.wrap),
+  :is(body.digest-monthly, body:has(> main > time[datetime])) > main:not(.wrap) {
+    width: min(100% - 36px, 960px);
+    margin-inline: auto;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) > header:not(.mast) {
+    padding-block: 12px;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) > header:not(.mast) > a:not(.brand) {
+    color: var(--accent);
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) > header .brand {
+    font: 600 1.125rem/1.3 var(--sans);
+    letter-spacing: -.015em;
+    color: var(--ink);
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) > main {
+    padding-top: 0;
+    margin-block: clamp(16px, 2.5vw, 28px) 64px;
+    min-width: 0;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main h1 {
+    font: 600 clamp(1.5rem, 3vw, 1.75rem)/1.3 var(--sans);
+    letter-spacing: -.02em;
+    margin: .2rem 0 1rem;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main h2 {
+    font: 600 1.375rem/1.35 var(--sans);
+    letter-spacing: -.015em;
+    margin: 0 0 .65rem;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main time {
+    font: 400 .9rem/1.6 var(--sans);
+    color: var(--muted);
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main > section {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin-top: 1.5rem;
+    padding: 1.25rem 0 0;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main p,
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main li {
+    max-width: 72ch;
+    overflow-wrap: break-word;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main ul {
+    margin: .75rem 0 0;
+    padding-inline-start: 1.25rem;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main li + li {
+    margin-top: .65rem;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main section + p {
+    margin-top: 1.35rem;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main a,
+  :is(body.digest-monthly, body:has(> main > time[datetime])) footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main a:hover,
+  :is(body.digest-monthly, body:has(> main > time[datetime])) main a:focus-visible,
+  :is(body.digest-monthly, body:has(> main > time[datetime])) footer a:hover,
+  :is(body.digest-monthly, body:has(> main > time[datetime])) footer a:focus-visible {
+    text-decoration: underline;
+  }
+  :is(body.digest-monthly, body:has(> main > time[datetime])) a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
